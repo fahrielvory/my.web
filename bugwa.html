@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>WhatsApp Bug Free — Fahri Aja Cuy</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
+
+  html, body {
+    width: 100%; min-height: 100%;
+    background: #f4f9ff; color: #0a2540;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body::before {
+    content: ""; position: fixed; inset: 0; z-index: -3;
+    background:
+      radial-gradient(ellipse at 50% 0%, rgba(0,170,255,.20) 0%, transparent 55%),
+      radial-gradient(ellipse at 0% 40%, rgba(0,120,255,.12) 0%, transparent 50%),
+      radial-gradient(ellipse at 100% 65%, rgba(0,150,255,.12) 0%, transparent 50%),
+      radial-gradient(circle at 50% 100%, rgba(0,190,255,.14) 0%, transparent 60%),
+      #ffffff;
+  }
+
+  body::after {
+    content: ""; position: fixed; inset: 0; z-index: -2; pointer-events: none;
+    background-image:
+      linear-gradient(rgba(0,140,255,.07) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,140,255,.07) 1px, transparent 1px);
+    background-size: 36px 36px;
+    mask-image: radial-gradient(ellipse at 50% 100%, #000 10%, transparent 75%);
+    -webkit-mask-image: radial-gradient(ellipse at 50% 100%, #000 10%, transparent 75%);
+  }
+
+  .hud-corner { position: fixed; width: 40px; height: 40px; z-index: 9997; pointer-events: none; }
+  .hud-corner.tl { top: 12px; left: 12px; border-top: 3px solid #0099ff; border-left: 3px solid #0099ff; border-top-left-radius: 6px; }
+  .hud-corner.tr { top: 12px; right: 12px; border-top: 3px solid #0099ff; border-right: 3px solid #0099ff; border-top-right-radius: 6px; }
+  .hud-corner.bl { bottom: 12px; left: 12px; border-bottom: 3px solid #0099ff; border-left: 3px solid #0099ff; border-bottom-left-radius: 6px; }
+  .hud-corner.br { bottom: 12px; right: 12px; border-bottom: 3px solid #0099ff; border-right: 3px solid #0099ff; border-bottom-right-radius: 6px; }
+
+  .screen-frame {
+    position: fixed; inset: 6px; border: 1px solid rgba(0,150,255,.22);
+    border-radius: 14px; pointer-events: none; z-index: 9996;
+  }
+
+  .wrap {
+    width: 100%; max-width: 480px; margin: 0 auto;
+    padding: 44px 16px 64px; position: relative; z-index: 2;
+  }
+
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+
+  .back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 14px;
+    border-radius: 30px;
+    text-decoration: none;
+    font-size: .6rem;
+    font-weight: 800;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: #0066cc;
+    background: linear-gradient(180deg, rgba(235,248,255,.95), rgba(215,238,255,.9));
+    border: 1px solid rgba(0,150,255,.5);
+    box-shadow: 0 2px 8px rgba(0,130,255,.12);
+  }
+
+  .back-btn svg { width: 14px; height: 14px; }
+
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 30px;
+    font-size: .55rem;
+    font-weight: 800;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: #07529e;
+    background: rgba(225,243,255,.9);
+    border: 1px solid rgba(0,150,255,.45);
+  }
+
+  .dot-live {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: #00b35c;
+    box-shadow: 0 0 8px #00d06a;
+    animation: blink 1.4s infinite;
+  }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: .35; }
+  }
+
+  .logo-stage { text-align: center; margin-bottom: 4px; }
+
+  .brand {
+    font-size: clamp(1.35rem, 6.2vw, 1.8rem);
+    font-weight: 900;
+    letter-spacing: 2px;
+    line-height: 1.1;
+    background: linear-gradient(180deg, #0a3c7a 0%, #0d6fd6 35%, #19a4ff 70%, #003a8c 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .sub-wrap { text-align: center; margin-bottom: 16px; }
+
+  .sub {
+    display: inline-block;
+    margin-top: 7px;
+    padding: 4px 14px;
+    font-size: .52rem;
+    letter-spacing: 2px;
+    color: #07529e;
+    text-transform: uppercase;
+    font-weight: 700;
+    border: 1px solid rgba(0,150,255,.5);
+    border-radius: 30px;
+    background: rgba(225,243,255,.9);
+    white-space: nowrap;
+  }
+
+  .card {
+    position: relative;
+    width: 100%;
+    background: linear-gradient(160deg, rgba(255,255,255,.96), rgba(235,247,255,.94));
+    border: 1px solid rgba(0,150,255,.32);
+    border-radius: 16px;
+    padding: 16px 14px;
+    margin-bottom: 16px;
+    box-shadow: 0 6px 18px rgba(0,120,255,.10), inset 0 1px 0 #fff;
+    overflow: hidden;
+  }
+
+  .card::before, .card::after {
+    content: "";
+    position: absolute;
+    width: 12px; height: 12px;
+    pointer-events: none;
+  }
+  .card::before { top: 6px; left: 6px; border-top: 2px solid #0099ff; border-left: 2px solid #0099ff; border-top-left-radius: 3px; }
+  .card::after { bottom: 6px; right: 6px; border-bottom: 2px solid #0099ff; border-right: 2px solid #0099ff; border-bottom-right-radius: 3px; }
+
+  .card-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: .58rem;
+    font-weight: 800;
+    letter-spacing: 1.8px;
+    text-transform: uppercase;
+    color: #fff;
+    background: linear-gradient(180deg, #1ab2ff, #0066cc);
+    border: 1px solid #7fdcff;
+    border-radius: 7px;
+    padding: 4px 10px;
+    margin-bottom: 13px;
+    white-space: nowrap;
+  }
+  .card-title::before { content: "◆"; font-size: .5rem; }
+
+  /* HEADER VIDEO ANIME */
+  .video-box {
+    position: relative;
+    width: 100%;
+    height: 170px;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid rgba(0,150,255,.35);
+    background: #061a33;
+    box-shadow: inset 0 0 22px rgba(0,120,255,.18);
+  }
+
+  .video-box video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    filter: saturate(1.15) contrast(1.05);
+  }
+
+  .video-overlay {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(180deg, rgba(0,20,50,.05) 0%, rgba(0,25,65,.55) 100%);
+    display: flex;
+    align-items: flex-end;
+    padding: 10px 12px;
+  }
+
+  .video-tag {
+    font-size: .52rem;
+    letter-spacing: 1.6px;
+    text-transform: uppercase;
+    font-weight: 800;
+    color: #eaf7ff;
+    background: rgba(0,40,95,.55);
+    border: 1px solid rgba(120,220,255,.6);
+    border-radius: 30px;
+    padding: 4px 10px;
+    backdrop-filter: blur(4px);
+  }
+
+  /* FORM */
+  .field { margin-bottom: 13px; }
+  .field:last-child { margin-bottom: 0; }
+
+  .field-label {
+    display: block;
+    font-size: .58rem;
+    font-weight: 800;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+    color: #0d5fa8;
+    margin-bottom: 6px;
+  }
+
+  .radio-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .radio-chip {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 9px 8px;
+    border-radius: 11px;
+    font-size: .6rem;
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: pointer;
+    color: #0b5aa5;
+    background: linear-gradient(180deg, rgba(235,248,255,.95), rgba(215,238,255,.85));
+    border: 1.5px solid rgba(0,150,255,.4);
+    transition: .15s;
+  }
+
+  .radio-chip input { position: absolute; opacity: 0; pointer-events: none; }
+
+  .radio-chip.active {
+    color: #ffffff;
+    background: linear-gradient(180deg, #35c6ff 0%, #0084e8 50%, #0047b3 100%);
+    border-color: #8be9ff;
+    box-shadow: 0 3px 10px rgba(0,140,255,.35), inset 0 1px 0 rgba(255,255,255,.5);
+  }
+
+  .input, .select {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 1.5px solid rgba(0,150,255,.4);
+    background: #ffffff;
+    color: #0a2540;
+    font-size: .78rem;
+    font-weight: 600;
+    outline: none;
+    transition: .15s;
+  }
+
+  .input::placeholder { color: #8fb2d0; font-weight: 500; }
+
+  .input:focus, .select:focus {
+    border-color: #0099ff;
+    box-shadow: 0 0 0 3px rgba(0,160,255,.16);
+  }
+
+  .select {
+    appearance: none;
+    background-image:
+      linear-gradient(45deg, transparent 50%, #0084e8 50%),
+      linear-gradient(135deg, #0084e8 50%, transparent 50%);
+    background-position:
+      calc(100% - 18px) calc(50% - 2px),
+      calc(100% - 12px) calc(50% - 2px);
+    background-size: 6px 6px, 6px 6px;
+    background-repeat: no-repeat;
+    padding-right: 34px;
+  }
+
+  .hint {
+    font-size: .55rem;
+    color: #5a8db8;
+    margin-top: 5px;
+    letter-spacing: .4px;
+  }
+
+  /* SENDER */
+  .sender-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .sender-card {
+    position: relative;
+    border-radius: 13px;
+    padding: 11px 9px;
+    text-align: center;
+    cursor: pointer;
+    border: 1.5px solid rgba(0,150,255,.4);
+    background: linear-gradient(180deg, rgba(235,248,255,.95), rgba(215,238,255,.85));
+    transition: .15s;
+  }
+
+  .sender-card input { position: absolute; opacity: 0; pointer-events: none; }
+
+  .sender-card.active {
+    border-color: #0099ff;
+    background: linear-gradient(180deg, #e3f5ff, #cfe9ff);
+    box-shadow: 0 4px 14px rgba(0,140,255,.28), inset 0 1px 0 #fff;
+  }
+
+  .sender-title {
+    font-size: .62rem;
+    font-weight: 900;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: #0a4a8f;
+  }
+
+  .sender-meta {
+    margin-top: 4px;
+    font-size: .55rem;
+    font-weight: 700;
+    color: #0077e0;
+    letter-spacing: .8px;
+  }
+
+  /* TOMBOL SEND */
+  .send-btn {
+    width: 100%;
+    padding: 15px 16px;
+    border: 1.5px solid #8be9ff;
+    border-radius: 14px;
+    cursor: pointer;
+    font-family: inherit;
+    font-weight: 900;
+    font-size: .78rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #fff;
+    background: linear-gradient(180deg, #35c6ff 0%, #0084e8 45%, #0047b3 100%);
+    box-shadow: 0 5px 16px rgba(0,140,255,.35), inset 0 1px 0 rgba(255,255,255,.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    margin-top: 4px;
+    transition: .15s;
+  }
+
+  .send-btn:hover { background: linear-gradient(180deg, #59d6ff 0%, #0d9bff 45%, #0059d6 100%); }
+  .send-btn:active { transform: scale(.98); }
+  .send-btn:disabled { opacity: .75; cursor: not-allowed; }
+
+  .send-btn svg { width: 18px; height: 18px; }
+
+  /* LOG PROSES */
+  .log-card { display: none; }
+  .log-card.show { display: block; }
+
+  .log-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .log-item {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 9px 11px;
+    border-radius: 10px;
+    background: linear-gradient(180deg, rgba(225,243,255,.9), rgba(205,232,255,.6));
+    border: 1px solid rgba(0,150,255,.28);
+    font-size: .62rem;
+    font-weight: 700;
+    color: #24527d;
+    opacity: .45;
+    transition: .25s;
+  }
+
+  .log-item.active {
+    opacity: 1;
+    border-color: #0099ff;
+    box-shadow: 0 0 0 2px rgba(0,160,255,.12);
+  }
+
+  .log-item.done {
+    opacity: 1;
+    border-color: #23b26d;
+    background: linear-gradient(180deg, #e6fbf1, #d2f5e4);
+    color: #0f6b42;
+  }
+
+  .log-dot {
+    width: 9px; height: 9px;
+    border-radius: 50%;
+    background: #9ec2df;
+    flex-shrink: 0;
+  }
+
+  .log-item.active .log-dot {
+    background: #0099ff;
+    box-shadow: 0 0 8px #00aaff;
+    animation: blink 1s infinite;
+  }
+
+  .log-item.done .log-dot {
+    background: #23b26d;
+    box-shadow: 0 0 8px #23b26d;
+    animation: none;
+  }
+
+  /* RESULT */
+  .result-card {
+    display: none;
+    border-color: rgba(35,178,109,.55);
+    background: linear-gradient(160deg, rgba(240,255,248,.97), rgba(220,248,235,.94));
+  }
+  .result-card.show { display: block; }
+
+  .result-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border-radius: 30px;
+    font-size: .58rem;
+    font-weight: 900;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+    color: #fff;
+    background: linear-gradient(180deg, #2fd680, #149a5a);
+    border: 1px solid #9cf5c8;
+    margin-bottom: 11px;
+  }
+
+  .result-text {
+    font-size: .7rem;
+    color: #16593b;
+    line-height: 1.75;
+    font-weight: 600;
+  }
+
+  .result-target {
+    display: inline-block;
+    margin-top: 8px;
+    padding: 6px 12px;
+    border-radius: 10px;
+    background: #ffffff;
+    border: 1px solid rgba(35,178,109,.45);
+    font-weight: 800;
+    font-size: .7rem;
+    color: #0f6b42;
+    word-break: break-all;
+  }
+
+  /* COOLDOWN BAR */
+  .cooldown-box {
+    display: none;
+    margin-top: 10px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: linear-gradient(180deg, rgba(225,243,255,.95), rgba(205,232,255,.7));
+    border: 1px solid rgba(0,150,255,.35);
+  }
+  .cooldown-box.show { display: block; }
+
+  .cooldown-text {
+    font-size: .58rem;
+    font-weight: 800;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: #0b5aa5;
+    margin-bottom: 7px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .cooldown-bar {
+    width: 100%;
+    height: 7px;
+    border-radius: 20px;
+    background: rgba(0,120,255,.15);
+    overflow: hidden;
+  }
+
+  .cooldown-fill {
+    height: 100%;
+    width: 100%;
+    border-radius: 20px;
+    background: linear-gradient(90deg, #35c6ff, #0084e8, #0047b3);
+    transition: width 1s linear;
+  }
+
+  .footer {
+    text-align: center;
+    font-size: .52rem;
+    color: #6b93b8;
+    letter-spacing: 1.5px;
+    margin-top: 22px;
+    text-transform: uppercase;
+  }
+</style>
+</head>
+<body>
+
+<div class="hud-corner tl"></div>
+<div class="hud-corner tr"></div>
+<div class="hud-corner bl"></div>
+<div class="hud-corner br"></div>
+<div class="screen-frame"></div>
+
+<div class="wrap">
+
+  <div class="topbar">
+    <a class="back-btn" href="index.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15 18l-6-6 6-6"/>
+      </svg>
+      Back
+    </a>
+    <span class="status-pill"><span class="dot-live"></span> System Active</span>
+  </div>
+
+  <div class="logo-stage">
+    <div class="brand">WHATSAPP BUG FREE</div>
+  </div>
+  <div class="sub-wrap">
+    <span class="sub">Fahri Aja Cuy Suite</span>
+  </div>
+
+  <!-- HEADER VIDEO ANIME -->
+  <div class="card">
+    <div class="card-title">Anime Visual Header</div>
+    <div class="video-box">
+      <video autoplay muted loop playsinline poster="https://images.unsplash.com/photo-1578632767115-351597cf2477?auto=format&fit=crop&w=900&q=80">
+        <source src="https://cdn.pixabay.com/video/2020/08/30/48727-456207976_large.mp4" type="video/mp4">
+      </video>
+      <div class="video-overlay">
+        <span class="video-tag">Live Anime Stream</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- FORM TARGET & PAYLOAD -->
+  <div class="card">
+    <div class="card-title">Target Configuration</div>
+
+    <div class="field">
+      <span class="field-label">Mode Target</span>
+      <div class="radio-row">
+        <label class="radio-chip active" id="modeNoChip">
+          <input type="radio" name="targetMode" value="nomor" checked>
+          Nomor
+        </label>
+        <label class="radio-chip" id="modeGrupChip">
+          <input type="radio" name="targetMode" value="grup">
+          Grup
+        </label>
+      </div>
+    </div>
+
+    <!-- Input Nomor -->
+    <div class="field" id="fieldNomor">
+      <span class="field-label">No Target</span>
+      <input class="input" type="tel" id="targetNumber" placeholder="e.g +62xxxxxxxxxx">
+      <div class="hint">Masukkan nomor dengan kode negara, contoh: +6281234567890</div>
+    </div>
+
+    <!-- Input Grup -->
+    <div class="field" id="fieldGrup" style="display:none;">
+      <span class="field-label">Link Group</span>
+      <input class="input" type="url" id="targetGroup" placeholder="https://chat.whatsapp.com/xxxxxxxx">
+      <div class="hint">Tempelkan tautan undangan grup WhatsApp</div>
+    </div>
+
+    <!-- Type Bug/Payload Nomor -->
+    <div class="field" id="fieldPayloadNomor">
+      <span class="field-label">Type Bug / Payload</span>
+      <select class="select" id="payloadNumber">
+        <option value="1. Crash App">1. Crash App</option>
+        <option value="2. Delay Visible">2. Delay Visible</option>
+        <option value="3. Delay Invisible">3. Delay Invisible</option>
+        <option value="4. Delay Infinity">4. Delay Infinity</option>
+        <option value="5. Force Close Android">5. Force Close Android</option>
+        <option value="6. Force Close IOS/iPhone">6. Force Close IOS/iPhone</option>
+        <option value="7. Blank Android/IOS">7. Blank Android/IOS</option>
+        <option value="8. StuckCrash">8. StuckCrash</option>
+      </select>
+    </div>
+
+    <!-- Type Bug/Payload Grup -->
+    <div class="field" id="fieldPayloadGrup" style="display:none;">
+      <span class="field-label">Type Bug / Payload Grup</span>
+      <select class="select" id="payloadGroup">
+        <option value="1. Band Grup">1. Band Grup</option>
+        <option value="2. Injected Malware">2. Injected Malware</option>
+        <option value="3. Delay Grup">3. Delay Grup</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- TYPE SENDER -->
+  <div class="card">
+    <div class="card-title">Type Sender</div>
+    <div class="sender-grid">
+      <label class="sender-card active" id="senderPrivateCard">
+        <input type="radio" name="senderType" value="private" checked>
+        <div class="sender-title">Private</div>
+        <div class="sender-meta">0 SENDER ACTIVE</div>
+      </label>
+      <label class="sender-card" id="senderPublicCard">
+        <input type="radio" name="senderType" value="public">
+        <div class="sender-title">Public</div>
+        <div class="sender-meta">1 9K ACTIVE</div>
+      </label>
+    </div>
+
+    <button class="send-btn" id="sendBugBtn" style="margin-top:16px;">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M22 2L11 13"/>
+        <path d="M22 2l-7 20-4-9-9-4 20-7z"/>
+      </svg>
+      SEND BUG
+    </button>
+
+    <!-- COOLDOWN TIMER 30 DETIK -->
+    <div class="cooldown-box" id="cooldownBox">
+      <div class="cooldown-text">
+        <span>Cooldown</span>
+        <span id="cooldownCount">30s</span>
+      </div>
+      <div class="cooldown-bar">
+        <div class="cooldown-fill" id="cooldownFill"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOG PROSES -->
+  <div class="card log-card" id="logCard">
+    <div class="card-title">Processing</div>
+    <div class="log-list" id="logList">
+      <div class="log-item" data-step="1"><span class="log-dot"></span> Menghubungkan ke sender...</div>
+      <div class="log-item" data-step="2"><span class="log-dot"></span> Memproses payload...</div>
+      <div class="log-item" data-step="3"><span class="log-dot"></span> Mencari target...</div>
+      <div class="log-item" data-step="4"><span class="log-dot"></span> Mengirim ke target...</div>
+    </div>
+  </div>
+
+  <!-- HASIL -->
+  <div class="card result-card" id="resultCard">
+    <div class="card-title">Result</div>
+    <div class="result-badge">✔ Bug Success</div>
+    <div class="result-text" id="resultText">
+      Pengiriman payload berhasil diproses dan dikirim ke target.
+    </div>
+    <div class="result-target" id="resultTarget">+62xxxxxxxxxx</div>
+  </div>
+
+  <div class="footer">© FAHRI AJA CUY 2025 — Fahri Noviansyah Dev</div>
+</div>
+
+<script>
+(function(){
+  var modeNoChip = document.getElementById('modeNoChip');
+  var modeGrupChip = document.getElementById('modeGrupChip');
+  var fieldNomor = document.getElementById('fieldNomor');
+  var fieldGrup = document.getElementById('fieldGrup');
+  var fieldPayloadNomor = document.getElementById('fieldPayloadNomor');
+  var fieldPayloadGrup = document.getElementById('fieldPayloadGrup');
+  var targetNumber = document.getElementById('targetNumber');
+  var targetGroup = document.getElementById('targetGroup');
+  var payloadNumber = document.getElementById('payloadNumber');
+  var payloadGroup = document.getElementById('payloadGroup');
+
+  var senderPrivateCard = document.getElementById('senderPrivateCard');
+  var senderPublicCard = document.getElementById('senderPublicCard');
+
+  var sendBugBtn = document.getElementById('sendBugBtn');
+  var logCard = document.getElementById('logCard');
+  var logList = document.getElementById('logList');
+  var resultCard = document.getElementById('resultCard');
+  var resultTarget = document.getElementById('resultTarget');
+  var resultText = document.getElementById('resultText');
+
+  var cooldownBox = document.getElementById('cooldownBox');
+  var cooldownCount = document.getElementById('cooldownCount');
+  var cooldownFill = document.getElementById('cooldownFill');
+
+  var mode = 'nomor';
+  var COOLDOWN_SECONDS = 30;
+  var cooldownInterval = null;
+  var isCooldown = false;
+
+  // Mode target switch
+  document.querySelectorAll('input[name="targetMode"]').forEach(function(radio){
+    radio.addEventListener('change', function(){
+      if(isCooldown) return;
+      mode = this.value;
+      if(mode === 'nomor'){
+        modeNoChip.classList.add('active');
+        modeGrupChip.classList.remove('active');
+        fieldNomor.style.display = 'block';
+        fieldGrup.style.display = 'none';
+        fieldPayloadNomor.style.display = 'block';
+        fieldPayloadGrup.style.display = 'none';
+      } else {
+        modeGrupChip.classList.add('active');
+        modeNoChip.classList.remove('active');
+        fieldNomor.style.display = 'none';
+        fieldGrup.style.display = 'block';
+        fieldPayloadNomor.style.display = 'none';
+        fieldPayloadGrup.style.display = 'block';
+      }
+      resultCard.classList.remove('show');
+      logCard.classList.remove('show');
+      resetLogs();
+    });
+  });
+
+  // Sender switch
+  document.querySelectorAll('input[name="senderType"]').forEach(function(radio){
+    radio.addEventListener('change', function(){
+      if(this.value === 'private'){
+        senderPrivateCard.classList.add('active');
+        senderPublicCard.classList.remove('active');
+      } else {
+        senderPublicCard.classList.add('active');
+        senderPrivateCard.classList.remove('active');
+      }
+    });
+  });
+
+  function resetLogs(){
+    logList.querySelectorAll('.log-item').forEach(function(item){
+      item.classList.remove('active','done');
+    });
+  }
+
+  function runStep(step, delay){
+    return new Promise(function(resolve){
+      setTimeout(function(){
+        var el = logList.querySelector('.log-item[data-step="'+step+'"]');
+        if(el){
+          el.classList.add('active');
+          setTimeout(function(){
+            el.classList.remove('active');
+            el.classList.add('done');
+            resolve();
+          }, 420);
+        } else {
+          resolve();
+        }
+      }, delay);
+    });
+  }
+
+  function startCooldown(){
+    isCooldown = true;
+    var remaining = COOLDOWN_SECONDS;
+    cooldownBox.classList.add('show');
+    cooldownCount.textContent = remaining + 's';
+    cooldownFill.style.width = '100%';
+    sendBugBtn.disabled = true;
+
+    cooldownInterval = setInterval(function(){
+      remaining--;
+      if(remaining <= 0){
+        clearInterval(cooldownInterval);
+        cooldownInterval = null;
+        isCooldown = false;
+        cooldownBox.classList.remove('show');
+        cooldownCount.textContent = '0s';
+        cooldownFill.style.width = '0%';
+        sendBugBtn.disabled = false;
+        sendBugBtn.innerHTML =
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' +
+          '<path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg> SEND BUG';
+        return;
+      }
+      cooldownCount.textContent = remaining + 's';
+      cooldownFill.style.width = ((remaining / COOLDOWN_SECONDS) * 100) + '%';
+      sendBugBtn.innerHTML =
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' +
+        '<path d="M12 2v4"/><path d="M12 18v4"/><path d="M4.93 4.93l2.83 2.83"/><path d="M16.24 16.24l2.83 2.83"/>' +
+        '<path d="M2 12h4"/><path d="M18 12h4"/><path d="M4.93 19.07l2.83-2.83"/><path d="M16.24 7.76l2.83-2.83"/></svg> ' +
+        'COOLDOWN ' + remaining + 's';
+    }, 1000);
+  }
+
+  sendBugBtn.addEventListener('click', function(){
+    if(isCooldown) return;
+
+    var target = '';
+    var payload = '';
+
+    if(mode === 'nomor'){
+      target = targetNumber.value.trim();
+      payload = payloadNumber.value;
+      if(!target){
+        alert('Masukkan nomor target terlebih dahulu.');
+        return;
+      }
+    } else {
+      target = targetGroup.value.trim();
+      payload = payloadGroup.value;
+      if(!target){
+        alert('Masukkan link grup terlebih dahulu.');
+        return;
+      }
+    }
+
+    resultCard.classList.remove('show');
+    resetLogs();
+    logCard.classList.add('show');
+    sendBugBtn.disabled = true;
+    sendBugBtn.innerHTML = 'PROCESSING...';
+
+    runStep(1, 150)
+      .then(function(){ return runStep(2, 650); })
+      .then(function(){ return runStep(3, 700); })
+      .then(function(){ return runStep(4, 700); })
+      .then(function(){
+        resultTarget.textContent = target;
+        resultText.textContent =
+          'Payload "' + payload + '" berhasil diproses dan dikirim ke target.';
+        resultCard.classList.add('show');
+
+        // Mulai cooldown 30 detik
+        startCooldown();
+      });
+  });
+})();
+</script>
+</body>
+</html>
