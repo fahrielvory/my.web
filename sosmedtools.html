@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>Tools Sosial Media — Fahri Aja Cuy</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;font-family:'Courier New',monospace}
+  html,body{min-height:100%;background:#07020f;color:#fff;overflow-x:hidden}
+  body::before{content:"";position:fixed;inset:0;z-index:-2;
+    background:
+      radial-gradient(circle at 15% 15%,rgba(140,40,255,.35),transparent 45%),
+      radial-gradient(circle at 85% 80%,rgba(90,20,180,.32),transparent 45%),
+      radial-gradient(circle at 50% 50%,rgba(50,10,110,.28),transparent 60%);
+    animation:bgPulse 12s ease-in-out infinite alternate}
+  @keyframes bgPulse{0%{filter:hue-rotate(0) brightness(1)}100%{filter:hue-rotate(-12deg) brightness(1.18)}}
+  body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:9998;
+    background:repeating-linear-gradient(0deg,rgba(170,90,255,.045) 0px,rgba(170,90,255,.045) 1px,transparent 1px,transparent 3px);
+    animation:scan 8s linear infinite}
+  @keyframes scan{0%{background-position:0 0}100%{background-position:0 100px}}
+  .neon-frame{position:fixed;inset:0;pointer-events:none;z-index:9998}
+  .neon-frame::before{content:"";position:absolute;inset:0;padding:3px;
+    background:linear-gradient(90deg,#7a1fff,#c04cff,#4d00b3,#a64dff,#7a1fff);
+    background-size:400% 400%;
+    -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+    -webkit-mask-composite:xor;mask-composite:exclude;
+    animation:rainbowMove 5s linear infinite}
+  @keyframes rainbowMove{0%{background-position:0% 50%}100%{background-position:400% 50%}}
+  .neon-glow{position:fixed;inset:-8px;pointer-events:none;z-index:9997;
+    background:linear-gradient(90deg,#7a1fff,#c04cff,#4d00b3,#a64dff,#7a1fff);
+    background-size:400% 400%;animation:rainbowMove 5s linear infinite;
+    filter:blur(22px);opacity:.32;
+    -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+    -webkit-mask-composite:xor;mask-composite:exclude;padding:10px}
+
+  .wrap{max-width:520px;margin:0 auto;padding:36px 18px 70px;position:relative;z-index:2}
+  .brand{font-size:1.3rem;font-weight:900;letter-spacing:4px;text-align:center;
+    background:linear-gradient(90deg,#c04cff,#7a1fff,#e0a0ff,#7a1fff);
+    -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+    filter:drop-shadow(0 0 15px rgba(160,80,255,.7));margin-bottom:4px}
+  .sub{text-align:center;font-size:.6rem;letter-spacing:4px;color:#b384ff;
+    text-transform:uppercase;margin-bottom:22px;font-weight:bold}
+
+  .card{background:linear-gradient(145deg,rgba(20,5,40,.96),rgba(8,2,20,.96));
+    border:1.5px solid rgba(150,70,255,.45);border-radius:12px;padding:20px 18px;
+    margin-bottom:14px;box-shadow:0 0 22px rgba(120,40,230,.35),inset 0 0 22px rgba(120,40,230,.06);
+    position:relative;overflow:hidden;backdrop-filter:blur(6px);animation:fadeIn .4s ease}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+  .card::before{content:"";position:absolute;top:0;left:0;right:0;height:1px;
+    background:linear-gradient(90deg,transparent,#c04cff,transparent);opacity:.85;box-shadow:0 0 10px #a64dff}
+  .card-title{font-size:.72rem;font-weight:900;letter-spacing:2.5px;color:#c08cff;
+    text-shadow:0 0 10px #7a1fff;text-transform:uppercase;margin-bottom:14px;
+    padding-bottom:8px;border-bottom:1px dashed rgba(150,70,255,.35);text-align:center}
+  .card-title::before{content:"▸ ";color:#e0a0ff}
+
+  .tool-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .tool{background:rgba(0,0,0,.5);border:1.5px solid rgba(150,70,255,.4);border-radius:8px;
+    padding:12px 10px;text-align:center;transition:all .2s;cursor:pointer;text-decoration:none;
+    color:inherit;display:block}
+  .tool:hover{border-color:#c04cff;box-shadow:0 0 18px rgba(160,80,255,.6);transform:translateY(-2px)}
+  .tool-ic{font-size:1.2rem;margin-bottom:6px;display:block}
+  .tool-name{font-size:.62rem;font-weight:900;letter-spacing:1px;color:#e0a0ff}
+  .tool-desc{font-size:.55rem;color:#8d6bd0;margin-top:4px;letter-spacing:.5px}
+
+  .footer{text-align:center;font-size:.58rem;color:#5c3f8a;letter-spacing:2.5px;margin-top:24px;text-transform:uppercase}
+  .back{display:block;text-align:center;font-size:.65rem;color:#a789e0;letter-spacing:2px;
+    margin-top:18px;text-decoration:none}
+  .back:hover{color:#e0a0ff}
+</style>
+</head>
+<body>
+<div class="neon-glow"></div>
+<div class="neon-frame"></div>
+
+<div class="wrap">
+  <div class="brand">TOOLS SOSIAL MEDIA</div>
+  <div class="sub">Multi-Platform Utility</div>
+
+  <div class="card">
+    <div class="card-title">TikTok Tools</div>
+    <div class="tool-grid">
+      <a class="tool" href="https://www.tiktok.com/" target="_blank">
+        <span class="tool-ic">🎵</span>
+        <div class="tool-name">TikTok Downloader</div>
+        <div class="tool-desc">No watermark</div>
+      </a>
+      <a class="tool" href="https://www.tiktok.com/" target="_blank">
+        <span class="tool-ic">🎬</span>
+        <div class="tool-name">Video Info</div>
+        <div class="tool-desc">Metadata lookup</div>
+      </a>
+      <a class="tool" href="https://www.tiktok.com/" target="_blank">
+        <span class="tool-ic">🎧</span>
+        <div class="tool-name">Audio Extract</div>
+        <div class="tool-desc">MP3 grab</div>
+      </a>
+      <a class="tool" href="https://www.tiktok.com/" target="_blank">
+        <span class="tool-ic">👤</span>
+        <div class="tool-name">Profile Info</div>
+        <div class="tool-desc">User stats</div>
+      </a>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Instagram Tools</div>
+    <div class="tool-grid">
+      <a class="tool" href="https://www.instagram.com/" target="_blank">
+        <span class="tool-ic">📸</span>
+        <div class="tool-name">Photo Downloader</div>
+        <div class="tool-desc">Full-res grab</div>
+      </a>
+      <a class="tool" href="https://www.instagram.com/" target="_blank">
+        <span class="tool-ic">🎞️</span>
+        <div class="tool-name">Reels Download</div>
+        <div class="tool-desc">MP4 extract</div>
+      </a>
+      <a class="tool" href="https://www.instagram.com/" target="_blank">
+        <span class="tool-ic">📖</span>
+        <div class="tool-name">Story Saver</div>
+        <div class="tool-desc">Public only</div>
+      </a>
+      <a class="tool" href="https://www.instagram.com/" target="_blank">
+        <span class="tool-ic">👁️</span>
+        <div class="tool-name">Profile Viewer</div>
+        <div class="tool-desc">Anon lookup</div>
+      </a>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Facebook Tools</div>
+    <div class="tool-grid">
+      <a class="tool" href="https://www.facebook.com/" target="_blank">
+        <span class="tool-ic">📘</span>
+        <div class="tool-name">Video Download</div>
+        <div class="tool-desc">HD grab</div>
+      </a>
+      <a class="tool" href="https://www.facebook.com/" target="_blank">
+        <span class="tool-ic">🖼️</span>
+        <div class="tool-name">Photo Grab</div>
+        <div class="tool-desc">Full-size</div>
+      </a>
+      <a class="tool" href="https://www.facebook.com/" target="_blank">
+        <span class="tool-ic">🔍</span>
+        <div class="tool-name">Profile Search</div>
+        <div class="tool-desc">Public info</div>
+      </a>
+      <a class="tool" href="https://www.facebook.com/" target="_blank">
+        <span class="tool-ic">📊</span>
+        <div class="tool-name">Page Info</div>
+        <div class="tool-desc">Stats view</div>
+      </a>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">WhatsApp Tools</div>
+    <div class="tool-grid">
+      <a class="tool" href="https://web.whatsapp.com/" target="_blank">
+        <span class="tool-ic">💬</span>
+        <div class="tool-name">WA Web</div>
+        <div class="tool-desc">Quick access</div>
+      </a>
+      <a class="tool" href="https://www.whatsapp.com/" target="_blank">
+        <span class="tool-ic">📞</span>
+        <div class="tool-name">WA Direct</div>
+        <div class="tool-desc">Link generator</div>
+      </a>
+      <a class="tool" href="https://www.whatsapp.com/" target="_blank">
+        <span class="tool-ic">📋</span>
+        <div class="tool-name">Status Saver</div>
+        <div class="tool-desc">Local cache</div>
+      </a>
+      <a class="tool" href="https://www.whatsapp.com/" target="_blank">
+        <span class="tool-ic">🏷️</span>
+        <div class="tool-name">Sticker Maker</div>
+        <div class="tool-desc">Pack builder</div>
+      </a>
+    </div>
+  </div>
+
+  <a class="back" href="index.html">← BACK TO DASHBOARD</a>
+  <div class="footer">© FAHRI AJA CUY 2025 — Fahri Noviansyah Dev</div>
+</div>
+</body>
+</html>
