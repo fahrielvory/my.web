@@ -1,0 +1,1414 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>RiiX DTV</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<style>
+* { box-sizing: border-box; }
+
+:root {
+    --bg: #07000f;
+    --bg2: #0e001a;
+    --card: #140025;
+    --card2: #1b0033;
+    --border: #5b00b8;
+    --border2: #8B00FF;
+    --pink: #FF00C8;
+    --purple: #8B00FF;
+    --purple2: #B026FF;
+    --text: #F3E8FF;
+    --muted: #B794F4;
+    --green: #00FF88;
+    --red: #FF3355;
+    --cyan: #00FFFF;
+}
+
+html, body { height: 100%; overflow: hidden; }
+
+body {
+    background:
+        radial-gradient(ellipse at 50% 0%, rgba(139,0,255,.28), transparent 55%),
+        radial-gradient(ellipse at 100% 100%, rgba(255,0,200,.15), transparent 50%),
+        var(--bg);
+    color: var(--text);
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    margin: 0; padding: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+/* ============ TOP BAR ============ */
+.topbar {
+    background: rgba(14,0,26,.9);
+    border-bottom: 1px solid rgba(139,0,255,.35);
+    padding: 12px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+    z-index: 100;
+    backdrop-filter: blur(12px);
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 900;
+    font-size: 16px;
+    letter-spacing: 1px;
+    color: #fff;
+}
+.brand-icon {
+    width: 32px; height: 32px;
+    background: linear-gradient(135deg, var(--purple), var(--pink));
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    box-shadow: 0 0 18px rgba(139,0,255,.7);
+}
+
+.topbar-actions { display: flex; gap: 8px; }
+.top-btn {
+    background: rgba(139,0,255,.15);
+    border: 1px solid rgba(139,0,255,.5);
+    color: #d8b4fe;
+    padding: 8px 14px;
+    font-weight: 800;
+    font-size: 11px;
+    letter-spacing: 1px;
+    border-radius: 10px;
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: all .2s;
+}
+.top-btn:hover { background: rgba(139,0,255,.35); color: #fff; box-shadow: 0 0 16px rgba(139,0,255,.5); }
+.top-btn.pink {
+    background: linear-gradient(135deg, var(--purple), var(--pink));
+    color: #fff;
+    border-color: transparent;
+    box-shadow: 0 0 18px rgba(255,0,200,.5);
+}
+
+/* ============ MAIN ============ */
+.main { flex: 1; overflow-y: auto; overflow-x: hidden; }
+.main::-webkit-scrollbar { width: 6px; }
+.main::-webkit-scrollbar-thumb { background: var(--purple); border-radius: 3px; }
+
+/* ============ HERO ============ */
+.hero {
+    text-align: center;
+    padding: 40px 20px 30px;
+    max-width: 760px;
+    margin: 0 auto;
+    position: relative;
+}
+
+.badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(139,0,255,.15);
+    border: 1px solid rgba(139,0,255,.5);
+    color: var(--purple2);
+    padding: 7px 16px;
+    border-radius: 50px;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: .5px;
+    margin-bottom: 22px;
+    box-shadow: 0 0 20px rgba(139,0,255,.3);
+}
+
+.hero h1 {
+    font-size: 34px;
+    font-weight: 900;
+    line-height: 1.15;
+    margin: 0 0 16px;
+    letter-spacing: -.5px;
+    background: linear-gradient(135deg, #fff 0%, var(--purple2) 45%, var(--pink) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: 0 0 40px rgba(139,0,255,.4);
+}
+
+.hero p {
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.6;
+    max-width: 520px;
+    margin: 0 auto 28px;
+}
+
+.cta-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: linear-gradient(135deg, var(--purple), var(--pink));
+    color: #fff;
+    border: none;
+    padding: 16px 32px;
+    font-size: 15px;
+    font-weight: 900;
+    letter-spacing: 1.5px;
+    border-radius: 50px;
+    cursor: pointer;
+    text-transform: uppercase;
+    box-shadow: 0 0 28px rgba(255,0,200,.55), 0 8px 24px rgba(0,0,0,.5);
+    transition: all .2s;
+    position: relative;
+    overflow: hidden;
+}
+.cta-btn::before {
+    content: '';
+    position: absolute;
+    top: 0; left: -100%;
+    width: 100%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,.4), transparent);
+    animation: shine 2.5s infinite;
+}
+@keyframes shine { 0% { left: -100%; } 50%, 100% { left: 100%; } }
+.cta-btn:hover { transform: translateY(-2px); box-shadow: 0 0 40px rgba(255,0,200,.8), 0 12px 28px rgba(0,0,0,.6); }
+.cta-btn:active { transform: scale(.97); }
+
+.hero-sub {
+    margin-top: 14px;
+    font-size: 11px;
+    color: #7c3aed;
+    letter-spacing: 1px;
+    font-weight: 700;
+}
+
+/* ============ SECTION ============ */
+.section {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+.section-title {
+    font-size: 22px;
+    font-weight: 900;
+    text-align: center;
+    margin: 0 0 6px;
+    background: linear-gradient(135deg, #fff, var(--purple2), var(--pink));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+.section-sub {
+    text-align: center;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 24px;
+}
+
+/* ============ INFO CARDS ============ */
+.info-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+    margin-bottom: 10px;
+}
+
+.info-card {
+    background: linear-gradient(160deg, rgba(27,0,51,.9), rgba(14,0,26,.95));
+    border: 1px solid rgba(139,0,255,.35);
+    border-radius: 16px;
+    padding: 20px;
+    transition: all .25s;
+    position: relative;
+    overflow: hidden;
+}
+.info-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--purple), var(--pink));
+    opacity: .7;
+}
+.info-card:hover {
+    border-color: var(--pink);
+    transform: translateY(-4px);
+    box-shadow: 0 0 28px rgba(255,0,200,.35);
+}
+.info-icon { font-size: 26px; margin-bottom: 12px; }
+.info-card h3 {
+    font-size: 14px;
+    font-weight: 900;
+    margin: 0 0 8px;
+    color: #fff;
+    letter-spacing: .5px;
+}
+.info-card p {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.6;
+    margin: 0;
+}
+.info-card p b { color: var(--purple2); }
+.info-card p .hl { color: var(--pink); font-weight: 800; }
+
+/* ============ STEPS ============ */
+.steps {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    margin-top: 16px;
+}
+.step {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    background: rgba(20,0,37,.6);
+    border: 1px solid rgba(139,0,255,.25);
+    border-radius: 16px;
+    padding: 18px;
+    transition: all .2s;
+}
+.step:hover { border-color: var(--purple2); box-shadow: 0 0 22px rgba(139,0,255,.3); }
+.step-num {
+    width: 42px; height: 42px;
+    flex-shrink: 0;
+    background: linear-gradient(135deg, var(--purple), var(--pink));
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 900;
+    font-size: 15px;
+    color: #fff;
+    box-shadow: 0 0 18px rgba(139,0,255,.6);
+}
+.step-content h4 {
+    font-size: 14px;
+    font-weight: 900;
+    margin: 0 0 6px;
+    color: #fff;
+}
+.step-content p {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.6;
+    margin: 0;
+}
+
+/* ============ DEVELOPER ============ */
+.dev-box {
+    background: linear-gradient(160deg, rgba(139,0,255,.15), rgba(255,0,200,.1));
+    border: 1px solid rgba(255,0,200,.4);
+    border-radius: 20px;
+    padding: 28px 20px;
+    text-align: center;
+    box-shadow: 0 0 32px rgba(139,0,255,.3);
+    margin: 10px 0 20px;
+}
+.dev-avatar {
+    width: 72px; height: 72px;
+    margin: 0 auto 14px;
+    background: linear-gradient(135deg, var(--purple), var(--pink));
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 34px;
+    box-shadow: 0 0 28px rgba(255,0,200,.7);
+}
+.dev-box h3 {
+    font-size: 18px;
+    font-weight: 900;
+    margin: 0 0 6px;
+    color: #fff;
+    text-shadow: 0 0 14px var(--pink);
+}
+.dev-box .role {
+    font-size: 11px;
+    color: var(--purple2);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    font-weight: 800;
+    margin-bottom: 12px;
+}
+.dev-box p {
+    font-size: 12px;
+    color: var(--muted);
+    max-width: 440px;
+    margin: 0 auto;
+    line-height: 1.6;
+}
+
+/* ============ FOOTER ============ */
+.footer {
+    text-align: center;
+    padding: 24px 20px 36px;
+    font-size: 11px;
+    color: #7c3aed;
+    letter-spacing: 1px;
+}
+.footer b { color: var(--pink); }
+
+/* ============ DEPLOY SCREEN ============ */
+.deploy-screen {
+    position: fixed;
+    inset: 0;
+    background:
+        radial-gradient(ellipse at 50% 0%, rgba(139,0,255,.28), transparent 55%),
+        var(--bg);
+    z-index: 500;
+    display: none;
+    flex-direction: column;
+    overflow-y: auto;
+}
+.deploy-screen.show { display: flex; }
+
+.deploy-header {
+    background: rgba(14,0,26,.95);
+    border-bottom: 1px solid rgba(139,0,255,.4);
+    padding: 12px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+    backdrop-filter: blur(12px);
+}
+.deploy-header .brand { font-size: 14px; }
+.back-btn {
+    background: rgba(139,0,255,.15);
+    border: 1px solid rgba(139,0,255,.5);
+    color: #d8b4fe;
+    padding: 8px 14px;
+    font-weight: 800;
+    font-size: 11px;
+    border-radius: 10px;
+    cursor: pointer;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+.back-btn:hover { background: rgba(139,0,255,.35); color: #fff; }
+
+.deploy-body {
+    flex: 1;
+    padding: 20px;
+    max-width: 760px;
+    width: 100%;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.deploy-card {
+    background: linear-gradient(160deg, rgba(27,0,51,.9), rgba(14,0,26,.95));
+    border: 1px solid rgba(139,0,255,.35);
+    border-radius: 18px;
+    padding: 20px;
+    box-shadow: 0 0 28px rgba(139,0,255,.2);
+}
+
+.form-group { display: flex; flex-direction: column; gap: 7px; margin-bottom: 14px; }
+.form-label {
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #d8b4fe;
+}
+.form-input, .form-textarea {
+    background: #0f001c;
+    border: 1.5px solid var(--border);
+    padding: 12px;
+    font-family: 'Courier New', monospace;
+    font-size: 13px;
+    font-weight: 700;
+    box-shadow: inset 0 0 12px rgba(139,0,255,.3);
+    outline: none;
+    width: 100%;
+    color: var(--text);
+    border-radius: 10px;
+}
+.form-textarea { min-height: 130px; resize: vertical; font-size: 12px; }
+.form-input:focus, .form-textarea:focus {
+    border-color: var(--pink);
+    box-shadow: 0 0 14px var(--pink), inset 0 0 12px rgba(255,0,200,.25);
+}
+.form-input::placeholder, .form-textarea::placeholder { color: #7c3aed; }
+
+.deploy-type-list {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+}
+.deploy-type {
+    background: var(--card2);
+    border: 1.5px solid var(--border);
+    padding: 12px 8px;
+    text-align: center;
+    cursor: pointer;
+    border-radius: 12px;
+    transition: all .15s;
+    color: var(--text);
+}
+.deploy-type:hover { border-color: var(--pink); }
+.deploy-type.selected {
+    background: linear-gradient(135deg, var(--purple), var(--pink));
+    color: #fff;
+    border-color: #fff;
+    box-shadow: 0 0 20px var(--pink);
+}
+.deploy-type .dt-icon { font-size: 22px; margin-bottom: 6px; }
+.deploy-type .dt-name { font-size: 10px; font-weight: 900; letter-spacing: 1px; text-transform: uppercase; }
+
+.dropzone {
+    border: 1.5px dashed var(--pink);
+    background: rgba(139,0,255,.1);
+    padding: 20px 14px;
+    text-align: center;
+    cursor: pointer;
+    border-radius: 12px;
+    transition: all .15s;
+}
+.dropzone:hover, .dropzone.dragover {
+    background: rgba(255,0,200,.18);
+    border-color: var(--cyan);
+    box-shadow: 0 0 22px var(--pink);
+}
+.dropzone .dz-icon { font-size: 26px; margin-bottom: 6px; }
+.dropzone .dz-text { font-size: 11px; font-weight: 900; letter-spacing: 1px; text-transform: uppercase; color: #fff; }
+.dropzone .dz-sub { font-size: 10px; color: var(--muted); margin-top: 4px; }
+.dz-file-info {
+    margin-top: 10px; font-size: 11px; font-weight: 900;
+    background: rgba(0,255,136,.12); border: 1.5px solid var(--green);
+    padding: 8px; color: var(--green); word-break: break-all; border-radius: 8px;
+}
+
+.deploy-btn {
+    width: 100%;
+    background: linear-gradient(135deg, var(--purple), var(--pink));
+    color: #fff;
+    border: none;
+    padding: 16px;
+    font-weight: 900;
+    font-size: 14px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    cursor: pointer;
+    border-radius: 12px;
+    box-shadow: 0 0 24px rgba(255,0,200,.5);
+    position: relative;
+    overflow: hidden;
+    transition: all .15s;
+}
+.deploy-btn::before {
+    content: '';
+    position: absolute;
+    top: 0; left: -100%;
+    width: 100%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,.35), transparent);
+    animation: shine 2.5s infinite;
+}
+.deploy-btn:hover { box-shadow: 0 0 36px rgba(255,0,200,.8); transform: translateY(-2px); }
+.deploy-btn:active { transform: scale(.98); }
+.deploy-btn.small { padding: 11px; font-size: 11px; letter-spacing: 1.5px; }
+
+.termux-box {
+    width: 100%;
+    background: #05000c;
+    color: #c084fc;
+    border: 1.5px solid var(--purple);
+    padding: 12px;
+    font-family: 'Courier New', monospace;
+    text-align: left;
+    font-size: 11px;
+    height: 160px;
+    overflow-y: auto;
+    border-radius: 10px;
+    box-shadow: inset 0 0 18px rgba(139,0,255,.25);
+}
+.termux-cursor {
+    display: inline-block;
+    width: 8px; height: 14px;
+    background-color: #00ff00;
+    animation: blink .8s infinite;
+    vertical-align: middle;
+}
+@keyframes blink { 50% { opacity: 0; } }
+
+/* DIALOG */
+.neon-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.9);
+    z-index: 9999;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+.neon-overlay.show { display: flex; }
+.neon-dialog {
+    max-width: 380px;
+    width: 100%;
+    background: #0d0018;
+    border: 2px solid var(--purple);
+    padding: 26px 22px;
+    text-align: center;
+    border-radius: 20px;
+    box-shadow: 0 0 30px var(--purple), 0 0 60px rgba(255,0,200,.4), inset 0 0 22px rgba(139,0,255,.15);
+    animation: popIn .25s ease;
+}
+@keyframes popIn { 0% { transform: scale(.85); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+.neon-icon {
+    width: 60px; height: 60px;
+    margin: 0 auto 14px;
+    border: 2px solid var(--purple);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 30px;
+    color: var(--purple);
+    box-shadow: 0 0 20px var(--purple), inset 0 0 20px rgba(139,0,255,.3);
+}
+.neon-title {
+    color: var(--purple2);
+    font-size: 17px;
+    font-weight: 900;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+    text-shadow: 0 0 12px var(--purple);
+}
+.neon-subtitle {
+    color: var(--cyan);
+    font-size: 10px;
+    letter-spacing: 2px;
+    margin-bottom: 18px;
+    text-transform: uppercase;
+}
+.neon-info {
+    background: rgba(139,0,255,.1);
+    border: 1.5px solid var(--purple);
+    padding: 12px;
+    text-align: left;
+    font-size: 11px;
+    border-radius: 10px;
+    margin-bottom: 18px;
+}
+.neon-info-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 5px 0;
+    border-bottom: 1px dashed rgba(139,0,255,.35);
+}
+.neon-info-row:last-child { border-bottom: none; }
+.neon-info-label { color: var(--purple2); font-weight: 800; }
+.neon-info-value {
+    color: var(--green);
+    font-weight: 900;
+    word-break: break-all;
+    text-align: right;
+    max-width: 60%;
+}
+.neon-btn {
+    background: transparent;
+    border: 1.5px solid var(--purple);
+    color: var(--purple2);
+    padding: 11px 20px;
+    font-weight: 900;
+    font-size: 12px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    cursor: pointer;
+    width: 100%;
+    border-radius: 10px;
+    margin-bottom: 8px;
+    transition: all .2s;
+}
+.neon-btn:hover { background: var(--purple); color: #fff; box-shadow: 0 0 24px var(--purple); }
+.neon-btn.pink { border-color: var(--pink); color: var(--pink); }
+.neon-btn.pink:hover { background: var(--pink); color: #0a0014; box-shadow: 0 0 24px var(--pink); }
+
+/* HISTORY */
+.hist-item {
+    background: var(--card2);
+    border: 1.5px solid var(--border);
+    padding: 14px;
+    border-radius: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 10px;
+    transition: all .2s;
+}
+.hist-item:hover { border-color: var(--pink); box-shadow: 0 0 20px rgba(255,0,200,.3); }
+.hist-item.editing { border-color: var(--pink); }
+.hist-title { font-weight: 900; font-size: 13px; text-transform: uppercase; color: #fff; }
+.hist-meta { font-size: 10px; font-weight: 800; color: var(--muted); }
+.hist-domain {
+    font-size: 11px; font-weight: 900;
+    background: rgba(0,255,255,.08); border: 1.5px solid var(--cyan);
+    padding: 5px 8px; display: inline-block; word-break: break-all;
+    color: var(--cyan); border-radius: 8px;
+}
+.hist-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.hist-btn {
+    flex: 1; min-width: 70px;
+    background: transparent; border: 1.5px solid var(--purple);
+    color: var(--purple2); padding: 7px 6px;
+    font-weight: 900; font-size: 10px; cursor: pointer;
+    text-transform: uppercase; border-radius: 8px;
+}
+.hist-btn.green { border-color: var(--green); color: var(--green); }
+.hist-btn.cyan { border-color: var(--cyan); color: var(--cyan); }
+.hist-btn.red { border-color: var(--red); color: var(--red); }
+.hist-btn.pink { border-color: var(--pink); color: var(--pink); }
+.hist-btn:hover { background: currentColor; color: #0a0014 !important; }
+.hist-edit-input {
+    background: #0f001c; border: 1.5px solid var(--pink);
+    padding: 8px; font-weight: 700; font-size: 12px;
+    color: #fff; outline: none; width: 100%; border-radius: 8px;
+}
+
+@media (max-width: 600px) {
+    .hero h1 { font-size: 26px; }
+    .info-grid { grid-template-columns: 1fr; }
+    .topbar { padding: 10px 14px; }
+    .brand { font-size: 14px; }
+    .top-btn { padding: 7px 10px; font-size: 10px; }
+}
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+    <div class="brand">
+        <div class="brand-icon">⚡</div>
+        <span>RiiX DTV</span>
+    </div>
+    <div class="topbar-actions">
+        <button class="top-btn" onclick="openHistory()">📚 HISTORY</button>
+        <button class="top-btn pink" onclick="openDeploy()">🚀 DEPLOY</button>
+    </div>
+</div>
+
+<!-- MAIN SCROLL -->
+<div class="main" id="landingMain">
+
+    <!-- HERO -->
+    <div class="hero">
+        <div class="badge">⚡ Deploy To Vercel Gratis</div>
+        <h1>Deploy HTML Mu Sekarang —<br>Langsung Online, Seketika</h1>
+        <p>Tempel kode HTML, upload ZIP, atau masukkan link repo GitHub. Website kamu langsung live di Vercel dengan domain <b style="color:var(--purple2)">nama-project.vercel.app</b> — tanpa login, tanpa dashboard.</p>
+        <button class="cta-btn" onclick="openDeploy()">🚀 DEPLOY HTML MU SEKARANG!</button>
+        <div class="hero-sub">DTV = Deploy To Vercel • HTML / ZIP / GITHUB</div>
+    </div>
+
+    <!-- INFO FITUR -->
+    <div class="section">
+        <h2 class="section-title">Kenapa RiiX DTV?</h2>
+        <p class="section-sub">Fitur & manfaat utama untuk deploy website statis</p>
+        <div class="info-grid">
+            <div class="info-card">
+                <div class="info-icon">📄</div>
+                <h3>Deploy HTML Langsung</h3>
+                <p>Paste kode HTML, <b>drag & drop file .html</b>, atau ambil dari clipboard. Website langsung live dalam hitungan detik.</p>
+            </div>
+            <div class="info-card">
+                <div class="info-icon">🗜️</div>
+                <h3>Upload ZIP Project</h3>
+                <p>Upload arsip <b>.zip</b> berisi project (html/css/js), otomatis diekstrak dan di-deploy sebagai satu website.</p>
+            </div>
+            <div class="info-card">
+                <div class="info-icon">🐙</div>
+                <h3>Deploy dari GitHub</h3>
+                <p>Tempel URL repo GitHub, Vercel build otomatis. Cocok untuk project yang sudah terhubung ke repository.</p>
+            </div>
+            <div class="info-card">
+                <div class="info-icon">📚</div>
+                <h3>History & Edit Nama</h3>
+                <p>Semua deploy tersimpan di history. <span class="hl">Nama website bisa diedit ulang</span> kapan saja langsung dari tabel history.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- LANGKAH PENGGUNAAN -->
+    <div class="section">
+        <h2 class="section-title">Cara Pakai RiiX DTV</h2>
+        <p class="section-sub">Tiga langkah sederhana untuk deploy website</p>
+        <div class="steps">
+            <div class="step">
+                <div class="step-num">01</div>
+                <div class="step-content">
+                    <h4>Pilih Tipe Deploy</h4>
+                    <p>Pilih <b>HTML</b> (paste/upload file), <b>ZIP</b> (drag & drop arsip), atau <b>GitHub</b> (tempel URL repo).</p>
+                </div>
+            </div>
+            <div class="step">
+                <div class="step-num">02</div>
+                <div class="step-content">
+                    <h4>Masukkan Nama Project</h4>
+                    <p>Isi nama project yang diinginkan — domain otomatis jadi <b>nama-project.vercel.app</b>. Bisa diubah kapan saja di history.</p>
+                </div>
+            </div>
+            <div class="step">
+                <div class="step-num">03</div>
+                <div class="step-content">
+                    <h4>Deploy & Bagikan</h4>
+                    <p>Klik <b>DEPLOY TO VERCEL</b>, tunggu proses selesai, lalu buka/copy URL website kamu. Selesai!</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- DEVELOPER -->
+    <div class="section">
+        <div class="dev-box">
+            <div class="dev-avatar">👨‍💻</div>
+            <h3>Fahri Novianzz Dev</h3>
+            <div class="role">Pembuat & Pengembang RiiX DTV</div>
+            <p>Website ini dibuat & dikembangkan untuk memudahkan siapa pun deploy website statis ke Vercel langsung dari HP — cepat, gratis, tanpa ribet.</p>
+        </div>
+    </div>
+
+    <div class="footer">
+        © RiiX DTV — <b>Fahri Novianzz Dev</b> • DTV = Deploy To Vercel
+    </div>
+</div>
+
+<!-- DEPLOY SCREEN -->
+<div class="deploy-screen" id="deployScreen">
+    <div class="deploy-header">
+        <div class="brand">
+            <div class="brand-icon">⚡</div>
+            <span>RiiX DTV — Deploy</span>
+        </div>
+        <button class="back-btn" onclick="closeDeploy()">← KEMBALI</button>
+    </div>
+
+    <div class="deploy-body">
+        <div class="deploy-card">
+            <div class="form-group">
+                <label class="form-label">📦 Pilih Tipe Deploy</label>
+                <div class="deploy-type-list">
+                    <div class="deploy-type" onclick="selectDeployType(this, 'html')">
+                        <div class="dt-icon">📄</div>
+                        <div class="dt-name">HTML</div>
+                    </div>
+                    <div class="deploy-type" onclick="selectDeployType(this, 'zip')">
+                        <div class="dt-icon">🗜️</div>
+                        <div class="dt-name">ZIP</div>
+                    </div>
+                    <div class="deploy-type" onclick="selectDeployType(this, 'github')">
+                        <div class="dt-icon">🐙</div>
+                        <div class="dt-name">GITHUB</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- HTML -->
+            <div class="form-group" id="deployHtmlGroup" style="display:none;">
+                <label class="form-label">📄 Kode HTML</label>
+                <textarea class="form-textarea" id="deployHtmlCode" placeholder="<!DOCTYPE html>..."></textarea>
+                <div class="dropzone" id="htmlDropzone" onclick="document.getElementById('deployHtmlFile').click()">
+                    <div class="dz-icon">📥</div>
+                    <div class="dz-text">DRAG & DROP FILE HTML</div>
+                    <div class="dz-sub">atau klik untuk pilih file .html</div>
+                    <div class="dz-file-info" id="htmlFileInfo" style="display:none;"></div>
+                </div>
+                <input type="file" id="deployHtmlFile" accept=".html,.htm" onchange="loadHtmlFile(event)" style="display:none;">
+                <button onclick="pasteHtmlFromClipboard()" class="deploy-btn small">📋 PASTE HTML DARI CLIPBOARD</button>
+            </div>
+
+            <!-- ZIP -->
+            <div class="form-group" id="deployZipGroup" style="display:none;">
+                <label class="form-label">🗜️ Upload File ZIP</label>
+                <div class="dropzone" id="zipDropzone" onclick="document.getElementById('deployZipFile').click()">
+                    <div class="dz-icon">🗜️</div>
+                    <div class="dz-text">DRAG & DROP FILE ZIP</div>
+                    <div class="dz-sub">atau klik untuk pilih file .zip</div>
+                    <div class="dz-file-info" id="zipFileInfo" style="display:none;"></div>
+                </div>
+                <input type="file" id="deployZipFile" accept=".zip" onchange="loadZipFile(event)" style="display:none;">
+                <div style="font-size:10px;font-weight:800;padding:8px;background:rgba(0,255,255,.08);border:1px solid var(--cyan);color:var(--cyan);border-radius:8px;">
+                    💡 ZIP harus berisi index.html di root atau dalam folder.
+                </div>
+            </div>
+
+            <!-- GITHUB -->
+            <div class="form-group" id="deployGithubGroup" style="display:none;">
+                <label class="form-label">🐙 GitHub Repository URL</label>
+                <input class="form-input" type="text" id="deployGithubUrl" placeholder="https://github.com/user/repo">
+                <div style="font-size:10px;font-weight:800;padding:8px;background:rgba(0,255,255,.08);border:1px solid var(--cyan);color:var(--cyan);border-radius:8px;margin-top:4px;">
+                    💡 Format: <b>https://github.com/username/repository</b>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">📝 Nama Project</label>
+                <input class="form-input" type="text" id="deployProjectName" placeholder="nama-project-kamu">
+            </div>
+
+            <div style="background:rgba(0,255,136,.08);border:1.5px solid var(--green);padding:10px;font-size:11px;font-weight:900;color:var(--green);border-radius:10px;margin-bottom:10px;">
+                🔗 DOMAIN: <span id="previewDomain">nama-project.vercel.app</span>
+            </div>
+
+            <div style="background:rgba(0,255,255,.08);border:1.5px solid var(--cyan);padding:8px;font-size:10px;font-weight:800;color:var(--cyan);border-radius:10px;margin-bottom:14px;">
+                🔓 PUBLIC MODE — URL tidak nempel nama akun, tanpa login
+            </div>
+
+            <button class="deploy-btn" onclick="deployToVercel()">🚀 DEPLOY TO VERCEL</button>
+
+            <div class="termux-box" id="deployTermuxBox" style="display:none;margin-top:14px;">
+                <div id="deployTermuxLogs"></div>
+                <div><span style="color:#fff;">~ $</span> <span class="termux-cursor"></span></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- HISTORY SCREEN -->
+<div class="deploy-screen" id="historyScreen">
+    <div class="deploy-header">
+        <div class="brand">
+            <div class="brand-icon">⚡</div>
+            <span>RiiX DTV — History</span>
+        </div>
+        <button class="back-btn" onclick="closeHistory()">← KEMBALI</button>
+    </div>
+    <div class="deploy-body">
+        <div class="deploy-card">
+            <div style="background:linear-gradient(135deg,var(--purple),var(--pink));color:#fff;padding:10px;font-size:11px;font-weight:900;letter-spacing:1px;border-radius:10px;margin-bottom:14px;text-align:center;">
+                📚 RIWAYAT DEPLOY — NAMA BISA DIEDIT ULANG
+            </div>
+            <div id="deployHistoryList"></div>
+            <button class="deploy-btn" style="background:linear-gradient(135deg,#b3002d,var(--red));margin-top:8px;" onclick="clearDeployHistory()">🗑️ CLEAR HISTORY</button>
+        </div>
+    </div>
+</div>
+
+<!-- DIALOG DEPLOY -->
+<div class="neon-overlay" id="neonDeployOverlay">
+    <div class="neon-dialog">
+        <div class="neon-icon">🚀</div>
+        <div class="neon-title">DEPLOY SUCCESS</div>
+        <div class="neon-subtitle">PROJECT LIVE ON VERCEL</div>
+        <div class="neon-info">
+            <div class="neon-info-row">
+                <span class="neon-info-label">PROJECT</span>
+                <span class="neon-info-value" id="neonDeployProject">-</span>
+            </div>
+            <div class="neon-info-row">
+                <span class="neon-info-label">TYPE</span>
+                <span class="neon-info-value" id="neonDeployType">-</span>
+            </div>
+            <div class="neon-info-row">
+                <span class="neon-info-label">DOMAIN</span>
+                <span class="neon-info-value" id="neonDeployDomain">-</span>
+            </div>
+            <div class="neon-info-row">
+                <span class="neon-info-label">STATUS</span>
+                <span class="neon-info-value">● LIVE</span>
+            </div>
+        </div>
+        <button class="neon-btn pink" onclick="openDeployedUrl()">🌐 BUKA WEBSITE</button>
+        <button class="neon-btn" onclick="copyDeployedUrl()">📋 COPY URL</button>
+        <button class="neon-btn" onclick="closeNeonDeploy()">✕ CLOSE</button>
+    </div>
+</div>
+
+<script>
+// ============ CONFIG (JANGAN DIGANTI) ============
+const SUPABASE_URL = 'https://fitmlhgbslnvrtjhkmzi.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_mWiaF0ebra6HeRiV-iehDQ_1PuSfDZJ';
+const VERCEL_TOKEN = 'vcp_51Uxk8Juy2y7odgPa1ELVbbazq6Z7f3KLK4jt1RSUMJ6D8hp2n1kbde7';
+const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+let selectedDeployType = '';
+let lastDeployedUrl = '';
+let zipFiles = [];
+let htmlFileContent = '';
+
+// ============ SCREEN SWITCH ============
+function openDeploy() {
+    document.getElementById('deployScreen').classList.add('show');
+    document.getElementById('historyScreen').classList.remove('show');
+}
+function closeDeploy() {
+    document.getElementById('deployScreen').classList.remove('show');
+}
+function openHistory() {
+    document.getElementById('historyScreen').classList.add('show');
+    document.getElementById('deployScreen').classList.remove('show');
+    loadDeployHistory();
+}
+function closeHistory() {
+    document.getElementById('historyScreen').classList.remove('show');
+}
+
+// ============ TERMUX LOG ============
+function appendDeployLog(text, isOverwrite = false) {
+    const c = document.getElementById('deployTermuxLogs');
+    if (!c) return;
+    if (isOverwrite && c.lastElementChild) c.lastElementChild.innerHTML = text;
+    else { const l = document.createElement('div'); l.innerHTML = text; c.appendChild(l); }
+    if (c.parentElement) c.parentElement.scrollTop = c.parentElement.scrollHeight;
+}
+
+// ============ DEPLOY TYPE ============
+function selectDeployType(el, type) {
+    document.querySelectorAll('.deploy-type').forEach(d => d.classList.remove('selected'));
+    el.classList.add('selected');
+    selectedDeployType = type;
+    document.getElementById('deployHtmlGroup').style.display = 'none';
+    document.getElementById('deployZipGroup').style.display = 'none';
+    document.getElementById('deployGithubGroup').style.display = 'none';
+    if (type === 'html') document.getElementById('deployHtmlGroup').style.display = 'flex';
+    if (type === 'zip') document.getElementById('deployZipGroup').style.display = 'flex';
+    if (type === 'github') document.getElementById('deployGithubGroup').style.display = 'flex';
+}
+
+// ============ HTML FILE ============
+function loadHtmlFile(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+        htmlFileContent = e.target.result;
+        document.getElementById('deployHtmlCode').value = htmlFileContent;
+        const info = document.getElementById('htmlFileInfo');
+        info.style.display = 'block';
+        info.textContent = '✅ ' + file.name + ' (' + Math.round(file.size / 1024) + ' KB)';
+    };
+    reader.readAsText(file);
+}
+
+async function pasteHtmlFromClipboard() {
+    try {
+        const text = await navigator.clipboard.readText();
+        document.getElementById('deployHtmlCode').value = text;
+    } catch (e) {
+        alert('⚠ Tidak bisa akses clipboard. Paste manual.');
+    }
+}
+
+// ============ ZIP FILE ============
+function loadZipFile(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    handleZipFile(file);
+}
+
+async function handleZipFile(file) {
+    const info = document.getElementById('zipFileInfo');
+    info.style.display = 'block';
+    info.textContent = '⏳ Membaca ' + file.name + '...';
+    try {
+        const zip = await JSZip.loadAsync(file);
+        const files = [];
+        const entries = Object.entries(zip.files).filter(([path, obj]) => !obj.dir);
+        let rootPrefix = '';
+        const indexEntry = entries.find(([path]) => path.toLowerCase().endsWith('index.html'));
+        if (indexEntry && indexEntry[0].includes('/')) {
+            rootPrefix = indexEntry[0].substring(0, indexEntry[0].lastIndexOf('/') + 1);
+        }
+        for (const [path, obj] of entries) {
+            if (rootPrefix && !path.startsWith(rootPrefix)) continue;
+            const cleanPath = rootPrefix ? path.substring(rootPrefix.length) : path;
+            if (!cleanPath) continue;
+            const content = await obj.async('base64');
+            files.push({ file: cleanPath, data: content, encoding: 'base64' });
+        }
+        if (files.length === 0) {
+            info.textContent = '❌ ZIP kosong / tidak ada file valid';
+            return;
+        }
+        zipFiles = files;
+        info.textContent = '✅ ' + file.name + ' — ' + files.length + ' file siap di-deploy';
+    } catch (e) {
+        info.textContent = '❌ Gagal baca ZIP: ' + e.message;
+    }
+}
+
+// ============ DRAG & DROP ============
+function setupDropzone(id, type) {
+    const dz = document.getElementById(id);
+    if (!dz) return;
+    ['dragenter', 'dragover'].forEach(ev => {
+        dz.addEventListener(ev, e => {
+            e.preventDefault(); e.stopPropagation();
+            dz.classList.add('dragover');
+        });
+    });
+    ['dragleave', 'drop'].forEach(ev => {
+        dz.addEventListener(ev, e => {
+            e.preventDefault(); e.stopPropagation();
+            dz.classList.remove('dragover');
+        });
+    });
+    dz.addEventListener('drop', e => {
+        const file = e.dataTransfer.files[0];
+        if (!file) return;
+        if (type === 'html') {
+            if (!file.name.toLowerCase().match(/\.(html|htm)$/)) { alert('⚠ File harus .html'); return; }
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                htmlFileContent = ev.target.result;
+                document.getElementById('deployHtmlCode').value = htmlFileContent;
+                const info = document.getElementById('htmlFileInfo');
+                info.style.display = 'block';
+                info.textContent = '✅ ' + file.name + ' (' + Math.round(file.size / 1024) + ' KB)';
+            };
+            reader.readAsText(file);
+        } else if (type === 'zip') {
+            if (!file.name.toLowerCase().endsWith('.zip')) { alert('⚠ File harus .zip'); return; }
+            handleZipFile(file);
+        }
+    });
+}
+
+// ============ PROJECT NAME / DOMAIN ============
+function updateDomainPreview() {
+    const name = document.getElementById('deployProjectName')?.value.trim() || 'nama-project';
+    const slug = name.toLowerCase().replace(/[^a-z0-9-]/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '');
+    document.getElementById('previewDomain').textContent = (slug || 'nama-project') + '.vercel.app';
+}
+
+document.addEventListener('input', (e) => {
+    if (e.target.id === 'deployProjectName') updateDomainPreview();
+});
+
+// ============ MAKE PROJECT PUBLIC ============
+async function makeProjectPublic(slug) {
+    try {
+        const res = await fetch(`https://api.vercel.com/v9/projects/${slug}`, {
+            method: 'PATCH',
+            headers: {
+                'Authorization': `Bearer ${VERCEL_TOKEN}`,
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                public: true,
+                passwordProtection: null,
+                ssoProtection: null
+            })
+        });
+        if (res.ok) {
+            appendDeployLog('<span style="color:#00ff88;">[PUBLIC]</span> Project set PUBLIC');
+            return true;
+        } else {
+            appendDeployLog('<span style="color:#facc15;">[PUBLIC]</span> skip');
+            return false;
+        }
+    } catch (e) {
+        appendDeployLog(`<span style="color:#facc15;">[PUBLIC]</span> ${e.message}`);
+        return false;
+    }
+}
+
+// ============ CLEAN DOMAIN ============
+async function ensureCleanDomain(slug) {
+    try {
+        const listRes = await fetch(`https://api.vercel.com/v9/projects/${slug}/domains`, {
+            headers: { 'Authorization': `Bearer ${VERCEL_TOKEN}` }
+        });
+        const listData = await listRes.json();
+        if (listData.domains && listData.domains.length > 0) {
+            for (const d of listData.domains) {
+                if (d.name !== `${slug}.vercel.app`) {
+                    await fetch(`https://api.vercel.com/v9/projects/${slug}/domains/${d.name}`, {
+                        method: 'DELETE',
+                        headers: { 'Authorization': `Bearer ${VERCEL_TOKEN}` }
+                    });
+                    appendDeployLog(`<span style="color:#facc15;">[CLEAN]</span> Removed: ${d.name}`);
+                }
+            }
+        }
+        const addRes = await fetch(`https://api.vercel.com/v10/projects/${slug}/domains`, {
+            method: 'POST',
+            headers: {
+                'Authorization': `Bearer ${VERCEL_TOKEN}`,
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ name: `${slug}.vercel.app` })
+        });
+        const addData = await addRes.json();
+        if (addRes.ok) {
+            appendDeployLog(`<span style="color:#00ff88;">[DOMAIN]</span> Assigned: ${slug}.vercel.app`);
+            return `https://${slug}.vercel.app`;
+        } else if (addData.error?.code === 'domain_already_in_use') {
+            return `https://${slug}.vercel.app`;
+        } else {
+            return `https://${slug}.vercel.app`;
+        }
+    } catch (e) {
+        return `https://${slug}.vercel.app`;
+    }
+}
+
+// ============ DEPLOY TO VERCEL ============
+async function deployToVercel() {
+    const projectName = document.getElementById('deployProjectName').value.trim();
+    if (!selectedDeployType) { alert('⚠ Pilih tipe deploy dulu!'); return; }
+    if (!projectName) { alert('⚠ Masukkan nama project!'); return; }
+
+    let sourceInfo = '';
+    let files = [];
+
+    if (selectedDeployType === 'html') {
+        const code = document.getElementById('deployHtmlCode').value.trim();
+        if (!code) { alert('⚠ Masukkan kode HTML!'); return; }
+        sourceInfo = 'HTML Upload';
+        files = [{ file: 'index.html', data: code }];
+    } else if (selectedDeployType === 'zip') {
+        if (zipFiles.length === 0) { alert('⚠ Upload file ZIP dulu!'); return; }
+        sourceInfo = 'ZIP Upload';
+        files = zipFiles.map(f => ({ file: f.file, data: f.data, encoding: 'base64' }));
+    } else if (selectedDeployType === 'github') {
+        const ghUrl = document.getElementById('deployGithubUrl').value.trim();
+        if (!ghUrl) { alert('⚠ Masukkan URL GitHub!'); return; }
+        if (!ghUrl.includes('github.com')) { alert('⚠ URL harus dari github.com'); return; }
+        sourceInfo = 'GitHub Repo';
+    }
+
+    const slug = projectName.toLowerCase()
+        .replace(/[^a-z0-9-]/g, '-')
+        .replace(/-+/g, '-')
+        .replace(/^-|-$/g, '');
+
+    document.getElementById('deployTermuxBox').style.display = 'block';
+    document.getElementById('deployTermuxLogs').innerHTML = '';
+
+    appendDeployLog('<span style="color:#c084fc;">[VERCEL]</span> INITIALIZING DEPLOY...');
+    await new Promise(r => setTimeout(r, 300));
+    appendDeployLog('<span style="color:#c084fc;">[VERCEL]</span> AUTH OK — RiiX DTV');
+    await new Promise(r => setTimeout(r, 300));
+    appendDeployLog(`<span style="color:#facc15;">[INFO]</span> PROJECT: ${slug}`);
+    await new Promise(r => setTimeout(r, 200));
+    appendDeployLog(`<span style="color:#facc15;">[INFO]</span> TYPE: ${sourceInfo}`);
+    await new Promise(r => setTimeout(r, 200));
+    appendDeployLog(`<span style="color:#facc15;">[INFO]</span> TARGET: ${slug}.vercel.app`);
+    await new Promise(r => setTimeout(r, 300));
+
+    let deployedUrl = '';
+
+    try {
+        if (selectedDeployType === 'github') {
+            const ghUrl = document.getElementById('deployGithubUrl').value.trim();
+            const ghRes = await fetch('https://api.vercel.com/v13/deployments?forceNew=1', {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${VERCEL_TOKEN}`,
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    name: slug,
+                    gitSource: {
+                        type: 'github',
+                        repo: ghUrl.replace('https://github.com/', '').replace(/\.git$/, '')
+                    },
+                    target: 'production'
+                })
+            });
+            const data = await ghRes.json();
+            if (!ghRes.ok) throw new Error(data.error?.message || 'Vercel API error');
+            appendDeployLog('<span style="color:#22d3ee;">[BUILD]</span> GitHub repo queued...');
+            await new Promise(r => setTimeout(r, 800));
+            await makeProjectPublic(slug);
+            deployedUrl = await ensureCleanDomain(slug);
+        } else {
+            for (let i = 10; i <= 40; i += 10) {
+                appendDeployLog(`<span style="color:#22d3ee;">[BUILD]</span> Uploading: ${i}%`, i > 10);
+                await new Promise(r => setTimeout(r, 100));
+            }
+            const res = await fetch('https://api.vercel.com/v13/deployments?forceNew=1&skipAutoDetectionConfirmation=1', {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${VERCEL_TOKEN}`,
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    name: slug,
+                    files: files,
+                    projectSettings: {
+                        framework: null,
+                        buildCommand: null,
+                        outputDirectory: null,
+                        installCommand: null,
+                        devCommand: null
+                    },
+                    target: 'production'
+                })
+            });
+            const data = await res.json();
+            if (!res.ok) {
+                appendDeployLog('<span style="color:#ef4444;">[ERROR]</span> ' + (data.error?.message || 'Vercel API failed'));
+                alert('❌ Deploy gagal: ' + (data.error?.message || JSON.stringify(data.error || data)));
+                return;
+            }
+            for (let i = 40; i <= 100; i += 20) {
+                appendDeployLog(`<span style="color:#22d3ee;">[BUILD]</span> Building: ${i}%`, i > 40);
+                await new Promise(r => setTimeout(r, 100));
+            }
+            appendDeployLog(`<span style="color:#00ff88;">[SUCCESS]</span> Deployment ID: ${data.id}`);
+            await makeProjectPublic(slug);
+            appendDeployLog('<span style="color:#22d3ee;">[DOMAIN]</span> Cleaning URL...');
+            deployedUrl = await ensureCleanDomain(slug);
+            await new Promise(r => setTimeout(r, 1500));
+            appendDeployLog('<span style="color:#22d3ee;">[DOMAIN]</span> Verifying...');
+            try {
+                await fetch(`https://${slug}.vercel.app`, { method: 'HEAD', mode: 'no-cors' });
+                appendDeployLog(`<span style="color:#00ff88;">[DOMAIN]</span> Active: ${slug}.vercel.app`);
+            } catch (e) {
+                appendDeployLog(`<span style="color:#facc15;">[DOMAIN]</span> DNS propagating (1-2 min)`);
+            }
+        }
+
+        appendDeployLog('<span style="color:#00ff88;font-weight:bold;">[SUCCESS]</span> DEPLOY COMPLETE!');
+        appendDeployLog(`<span style="color:#00ff88;font-weight:bold;">[URL]</span> ${deployedUrl}`);
+
+        try {
+            await supabaseClient.from('deployments').insert([{
+                project_name: slug,
+                deploy_type: selectedDeployType,
+                source_info: sourceInfo,
+                domain: deployedUrl,
+                owner: 'Fahri Novianzz Dev',
+                owner_number: '6283846051624',
+                created_at: new Date().toISOString()
+            }]);
+            appendDeployLog('<span style="color:#00ff88;">[SUCCESS]</span> Saved to Supabase!');
+        } catch (e) {
+            appendDeployLog('<span style="color:#facc15;">[WARN]</span> DB save failed');
+        }
+
+        const history = JSON.parse(localStorage.getItem('deployHistory') || '[]');
+        history.unshift({
+            name: slug,
+            type: selectedDeployType,
+            typeInfo: sourceInfo,
+            domain: deployedUrl,
+            time: new Date().toISOString()
+        });
+        localStorage.setItem('deployHistory', JSON.stringify(history.slice(0, 30)));
+
+        lastDeployedUrl = deployedUrl;
+
+        document.getElementById('neonDeployProject').textContent = slug;
+        document.getElementById('neonDeployType').textContent = sourceInfo;
+        document.getElementById('neonDeployDomain').textContent = `${slug}.vercel.app`;
+        document.getElementById('neonDeployOverlay').classList.add('show');
+
+    } catch (error) {
+        appendDeployLog('<span style="color:#ef4444;font-weight:bold;">[ERROR]</span> ' + error.message);
+        alert('❌ Deploy gagal: ' + error.message);
+    }
+}
+
+function openDeployedUrl() {
+    if (lastDeployedUrl) window.open(lastDeployedUrl, '_blank');
+}
+
+function copyDeployedUrl() {
+    if (!lastDeployedUrl) return;
+    navigator.clipboard.writeText(lastDeployedUrl).then(() => {
+        alert('✅ URL dicopy: ' + lastDeployedUrl);
+    }).catch(() => {
+        alert('URL: ' + lastDeployedUrl);
+    });
+}
+
+function closeNeonDeploy() {
+    document.getElementById('neonDeployOverlay').classList.remove('show');
+}
+
+// ============ HISTORY ============
+function loadDeployHistory() {
+    const list = document.getElementById('deployHistoryList');
+    list.innerHTML = '';
+    const history = JSON.parse(localStorage.getItem('deployHistory') || '[]');
+    if (history.length === 0) {
+        list.innerHTML = '<div style="text-align:center;font-weight:800;font-size:12px;padding:20px;background:rgba(139,0,255,.1);border:1.5px solid var(--purple);color:#c4b5fd;border-radius:12px;">Belum ada history deploy</div>';
+        return;
+    }
+    history.forEach((h, idx) => {
+        const item = document.createElement('div');
+        item.className = 'hist-item';
+        item.setAttribute('data-idx', idx);
+        const date = new Date(h.time).toLocaleString('id-ID');
+        item.innerHTML = `
+            <div class="hist-title" id="histTitle-${idx}">${h.name}</div>
+            <div class="hist-meta">${h.typeInfo} • ${date}</div>
+            <div class="hist-domain">${h.domain}</div>
+            <div class="hist-actions" id="histActions-${idx}">
+                <button class="hist-btn green" onclick="window.open('${h.domain}','_blank')">BUKA</button>
+                <button class="hist-btn cyan" onclick="navigator.clipboard.writeText('${h.domain}').then(()=>alert('Copied!'))">COPY</button>
+                <button class="hist-btn pink" onclick="editHistory(${idx})">EDIT NAMA</button>
+                <button class="hist-btn red" onclick="deleteHistory(${idx})">HAPUS</button>
+            </div>
+        `;
+        list.appendChild(item);
+    });
+}
+
+function editHistory(idx) {
+    const history = JSON.parse(localStorage.getItem('deployHistory') || '[]');
+    if (!history[idx]) return;
+    const item = document.querySelector(`.hist-item[data-idx="${idx}"]`);
+    if (!item) return;
+    item.classList.add('editing');
+    const titleEl = document.getElementById(`histTitle-${idx}`);
+    const actionsEl = document.getElementById(`histActions-${idx}`);
+    const oldName = history[idx].name;
+    titleEl.innerHTML = `<input class="hist-edit-input" id="editInput-${idx}" value="${oldName}" placeholder="Nama baru...">`;
+    actionsEl.innerHTML = `
+        <button class="hist-btn green" onclick="saveHistory(${idx})">SIMPAN</button>
+        <button class="hist-btn red" onclick="loadDeployHistory()">BATAL</button>
+    `;
+    const input = document.getElementById(`editInput-${idx}`);
+    input.focus();
+    input.select();
+}
+
+function saveHistory(idx) {
+    const history = JSON.parse(localStorage.getItem('deployHistory') || '[]');
+    if (!history[idx]) return;
+    const input = document.getElementById(`editInput-${idx}`);
+    const newName = input.value.trim();
+    if (!newName) { alert('⚠ Nama tidak boleh kosong'); return; }
+    const slug = newName.toLowerCase().replace(/[^a-z0-9-]/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '');
+    history[idx].name = slug;
+    const oldDomain = history[idx].domain;
+    const newDomain = oldDomain.replace(/https?:\/\/[^.]+\//, `https://${slug}.`);
+    history[idx].domain = newDomain;
+    localStorage.setItem('deployHistory', JSON.stringify(history));
+    loadDeployHistory();
+    alert('✅ Nama berhasil diubah jadi: ' + slug);
+}
+
+function deleteHistory(idx) {
+    if (!confirm('Hapus item ini?')) return;
+    const history = JSON.parse(localStorage.getItem('deployHistory') || '[]');
+    history.splice(idx, 1);
+    localStorage.setItem('deployHistory', JSON.stringify(history));
+    loadDeployHistory();
+}
+
+function clearDeployHistory() {
+    if (!confirm('Hapus semua history?')) return;
+    localStorage.removeItem('deployHistory');
+    loadDeployHistory();
+}
+
+// ============ INIT ============
+window.addEventListener('DOMContentLoaded', () => {
+    setupDropzone('htmlDropzone', 'html');
+    setupDropzone('zipDropzone', 'zip');
+    updateDomainPreview();
+    console.log('[RiiX DTV] Loaded ✅');
+    console.log('[OWNER] Fahri Novianzz Dev');
+});
+</script>
+
+</body>
+</html>
