@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>Order Web / APK — Fahri Aja Cuy</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;font-family:'Courier New',monospace}
+  html,body{min-height:100%;background:#07020f;color:#fff;overflow-x:hidden}
+  body::before{content:"";position:fixed;inset:0;z-index:-2;
+    background:
+      radial-gradient(circle at 20% 10%,rgba(140,40,255,.35),transparent 45%),
+      radial-gradient(circle at 80% 80%,rgba(90,20,180,.32),transparent 45%),
+      radial-gradient(circle at 50% 50%,rgba(50,10,110,.28),transparent 60%);
+    animation:bgPulse 12s ease-in-out infinite alternate}
+  @keyframes bgPulse{0%{filter:hue-rotate(0) brightness(1)}100%{filter:hue-rotate(-12deg) brightness(1.18)}}
+  body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:9998;
+    background:repeating-linear-gradient(0deg,rgba(170,90,255,.045) 0px,rgba(170,90,255,.045) 1px,transparent 1px,transparent 3px);
+    animation:scan 8s linear infinite}
+  @keyframes scan{0%{background-position:0 0}100%{background-position:0 100px}}
+  .neon-frame{position:fixed;inset:0;pointer-events:none;z-index:9998}
+  .neon-frame::before{content:"";position:absolute;inset:0;padding:3px;
+    background:linear-gradient(90deg,#7a1fff,#c04cff,#4d00b3,#a64dff,#7a1fff);
+    background-size:400% 400%;
+    -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+    -webkit-mask-composite:xor;mask-composite:exclude;
+    animation:rainbowMove 5s linear infinite}
+  @keyframes rainbowMove{0%{background-position:0% 50%}100%{background-position:400% 50%}}
+  .neon-glow{position:fixed;inset:-8px;pointer-events:none;z-index:9997;
+    background:linear-gradient(90deg,#7a1fff,#c04cff,#4d00b3,#a64dff,#7a1fff);
+    background-size:400% 400%;animation:rainbowMove 5s linear infinite;
+    filter:blur(22px);opacity:.32;
+    -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+    -webkit-mask-composite:xor;mask-composite:exclude;padding:10px}
+
+  .wrap{max-width:480px;margin:0 auto;padding:36px 18px 70px;position:relative;z-index:2}
+  .brand{font-size:1.3rem;font-weight:900;letter-spacing:4px;text-align:center;
+    background:linear-gradient(90deg,#c04cff,#7a1fff,#e0a0ff,#7a1fff);
+    -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+    filter:drop-shadow(0 0 15px rgba(160,80,255,.7));margin-bottom:4px}
+  .sub{text-align:center;font-size:.6rem;letter-spacing:4px;color:#b384ff;
+    text-transform:uppercase;margin-bottom:22px;font-weight:bold}
+
+  .card{background:linear-gradient(145deg,rgba(20,5,40,.96),rgba(8,2,20,.96));
+    border:1.5px solid rgba(150,70,255,.45);border-radius:12px;padding:20px 18px;
+    margin-bottom:14px;box-shadow:0 0 22px rgba(120,40,230,.35),inset 0 0 22px rgba(120,40,230,.06);
+    position:relative;overflow:hidden;backdrop-filter:blur(6px);animation:fadeIn .4s ease}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+  .card::before{content:"";position:absolute;top:0;left:0;right:0;height:1px;
+    background:linear-gradient(90deg,transparent,#c04cff,transparent);opacity:.85;box-shadow:0 0 10px #a64dff}
+  .card-title{font-size:.72rem;font-weight:900;letter-spacing:2.5px;color:#c08cff;
+    text-shadow:0 0 10px #7a1fff;text-transform:uppercase;margin-bottom:14px;
+    padding-bottom:8px;border-bottom:1px dashed rgba(150,70,255,.35);text-align:center}
+  .card-title::before{content:"▸ ";color:#e0a0ff}
+  .card-desc{text-align:center;font-size:.7rem;color:#a789e0;line-height:1.7;margin-bottom:18px;letter-spacing:.4px}
+
+  .price-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+  .price-item{background:rgba(0,0,0,.5);border:1.5px solid rgba(150,70,255,.4);border-radius:8px;
+    padding:14px 10px;text-align:center}
+  .price-type{font-size:.62rem;color:#8d6bd0;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:6px}
+  .price-num{font-size:.95rem;font-weight:900;color:#e0a0ff;text-shadow:0 0 10px #c04cff;letter-spacing:1px}
+
+  .btn{width:100%;padding:14px;border-radius:8px;color:#fff;font-family:inherit;font-weight:900;
+    font-size:.78rem;letter-spacing:2px;text-transform:uppercase;cursor:pointer;transition:all .2s;
+    display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;margin-bottom:10px}
+  .btn-primary{background:linear-gradient(135deg,#7a1fff,#4d00b3);border:1.5px solid #c04cff;
+    box-shadow:0 0 18px rgba(160,80,255,.55),inset 0 0 14px rgba(180,100,255,.12)}
+  .btn-primary:hover{background:linear-gradient(135deg,#9b3fff,#6a10d9);
+    box-shadow:0 0 28px rgba(200,120,255,.9);transform:translateY(-1px)}
+  .btn:active{transform:scale(.98)}
+
+  .contact-line{display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.5);
+    border:1.5px solid rgba(150,70,255,.4);border-radius:8px;padding:14px;margin-bottom:10px}
+  .contact-ic{font-size:1.2rem}
+  .contact-info{flex:1}
+  .contact-lbl{font-size:.58rem;color:#8d6bd0;letter-spacing:1.5px;text-transform:uppercase}
+  .contact-val{font-size:.78rem;font-weight:900;color:#e0a0ff;letter-spacing:1px;margin-top:2px}
+
+  .footer{text-align:center;font-size:.58rem;color:#5c3f8a;letter-spacing:2.5px;margin-top:24px;text-transform:uppercase}
+  .back{display:block;text-align:center;font-size:.65rem;color:#a789e0;letter-spacing:2px;
+    margin-top:18px;text-decoration:none}
+  .back:hover{color:#e0a0ff}
+</style>
+</head>
+<body>
+<div class="neon-glow"></div>
+<div class="neon-frame"></div>
+
+<div class="wrap">
+  <div class="brand">ORDER WEB / APK</div>
+  <div class="sub">Jasa Pembuatan</div>
+
+  <div class="card">
+    <div class="card-title">Daftar Harga</div>
+    <div class="price-grid">
+      <div class="price-item">
+        <div class="price-type">Web Static</div>
+        <div class="price-num">Rp 50K</div>
+      </div>
+      <div class="price-item">
+        <div class="price-type">Web + Backend</div>
+        <div class="price-num">Rp 150K</div>
+      </div>
+      <div class="price-item">
+        <div class="price-type">APK Simple</div>
+        <div class="price-num">Rp 100K</div>
+      </div>
+      <div class="price-item">
+        <div class="price-type">APK Full</div>
+        <div class="price-num">Rp 250K</div>
+      </div>
+    </div>
+    <div class="card-desc" style="margin-bottom:0;">
+      Harga bisa berubah sesuai kompleksitas project. Chat dulu untuk negosiasi.
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Kontak Order</div>
+
+    <a class="btn btn-primary" href="https://wa.me/6281234567890?text=Halo%20Fahri%2C%20saya%20mau%20order%20web%2Fapk" target="_blank">
+      💬 ORDER VIA WHATSAPP
+    </a>
+
+    <div class="contact-line">
+      <span class="contact-ic">📱</span>
+      <div class="contact-info">
+        <div class="contact-lbl">WhatsApp</div>
+        <div class="contact-val">+62 812-3456-7890</div>
+      </div>
+    </div>
+
+    <div class="contact-line">
+      <span class="contact-ic">🎵</span>
+      <div class="contact-info">
+        <div class="contact-lbl">TikTok</div>
+        <div class="contact-val">@fahri.dev</div>
+      </div>
+    </div>
+
+    <div class="contact-line">
+      <span class="contact-ic">📢</span>
+      <div class="contact-info">
+        <div class="contact-lbl">Channel</div>
+        <div class="contact-val">Fahri Aja Cuy</div>
+      </div>
+    </div>
+  </div>
+
+  <a class="back" href="index.html">← BACK TO DASHBOARD</a>
+  <div class="footer">© FAHRI AJA CUY 2025 — Fahri Noviansyah Dev</div>
+</div>
+</body>
+</html>
