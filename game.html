@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Game - Fahri Aja Cuy</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Roboto, sans-serif;
+    }
+    body {
+      margin: 0;
+      background: linear-gradient(145deg, #1a2a3a 0%, #0f1a24 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
+    .game-container {
+      max-width: 700px;
+      width: 100%;
+      background: #1e2e3f;
+      border-radius: 36px;
+      padding: 24px 20px 30px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.7), inset 0 0 0 1px rgba(255,255,255,0.06);
+      color: #e8f0fe;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .game-title {
+      font-size: 1.9rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      background: linear-gradient(135deg, #ffd966, #ffeaa7);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      text-shadow: 0 0 10px rgba(255,215,0,0.3);
+    }
+    .saldo-box {
+      background: #0e1a24;
+      padding: 10px 20px;
+      border-radius: 100px;
+      border: 1px solid #3e5a70;
+      display: flex;
+      gap: 18px;
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+    .saldo-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .saldo-item span:first-child {
+      color: #a0b9d0;
+    }
+    .saldo-item .value {
+      color: #ffd966;
+      font-weight: 700;
+    }
+    .level-indicator {
+      background: #2a3f54;
+      padding: 6px 16px;
+      border-radius: 40px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      display: inline-block;
+      margin-bottom: 14px;
+      border-left: 4px solid #ffb347;
+    }
+    .grid-wrapper {
+      display: flex;
+      justify-content: center;
+      margin: 18px 0 12px;
+      overflow-x: auto;
+      padding: 8px 0;
+    }
+    .crossword-grid {
+      display: grid;
+      gap: 3px;
+      background: #0f1a24;
+      padding: 8px;
+      border-radius: 18px;
+      border: 1px solid #2e455a;
+    }
+    .cell {
+      width: 44px;
+      height: 44px;
+      background: #2a4054;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 1.2rem;
+      color: #fff;
+      text-transform: uppercase;
+      transition: 0.1s;
+      position: relative;
+      border-bottom: 3px solid #1a2b38;
+    }
+    .cell.empty {
+      background: transparent;
+      border: none;
+      box-shadow: none;
+    }
+    .cell input {
+      width: 100%;
+      height: 100%;
+      background: transparent;
+      border: none;
+      outline: none;
+      text-align: center;
+      font-weight: 700;
+      font-size: 1.2rem;
+      color: #fff;
+      text-transform: uppercase;
+      caret-color: #ffd966;
+    }
+    .cell input:focus {
+      background: #345a78;
+      border-radius: 8px;
+    }
+    .cell.correct {
+      background: #1e8a5e;
+      border-bottom-color: #0e5e3e;
+    }
+    .clue-area {
+      background: #14222e;
+      padding: 14px 18px;
+      border-radius: 20px;
+      margin: 16px 0;
+      border-left: 6px solid #ffb347;
+      font-size: 0.95rem;
+    }
+    .clue-area p {
+      margin: 6px 0;
+    }
+    .clue-across {
+      color: #ffd966;
+      font-weight: 600;
+    }
+    .clue-down {
+      color: #b0d4ff;
+      font-weight: 600;
+    }
+    .btn-group {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin: 20px 0 10px;
+    }
+    .btn {
+      padding: 12px 28px;
+      border-radius: 60px;
+      border: none;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #2c4a62;
+      color: #e8f0fe;
+      box-shadow: 0 6px 0 #0f1a24;
+      letter-spacing: 0.5px;
+    }
+    .btn:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #0f1a24;
+    }
+    .btn-primary {
+      background: #ffb347;
+      color: #0f1a24;
+      box-shadow: 0 6px 0 #b87a1e;
+    }
+    .btn-primary:active {
+      box-shadow: 0 2px 0 #b87a1e;
+    }
+    .btn-success {
+      background: #2ecc71;
+      color: #0a1f14;
+      box-shadow: 0 6px 0 #1e8a4a;
+    }
+    .btn-success:active {
+      box-shadow: 0 2px 0 #1e8a4a;
+    }
+    .nav-menu {
+      display: flex;
+      gap: 12px;
+      margin: 18px 0 6px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .nav-btn {
+      background: #1f3344;
+      padding: 10px 18px;
+      border-radius: 40px;
+      color: #b8d0e0;
+      font-weight: 600;
+      font-size: 0.85rem;
+      border: 1px solid #31506a;
+      cursor: pointer;
+      transition: 0.1s;
+    }
+    .nav-btn:hover {
+      background: #2a4054;
+      color: white;
+      border-color: #ffb347;
+    }
+    .panel {
+      background: #0e1a24;
+      border-radius: 24px;
+      padding: 20px 18px;
+      margin-top: 18px;
+      border: 1px solid #2e455a;
+      max-height: 380px;
+      overflow-y: auto;
+    }
+    .panel h3 {
+      margin: 0 0 14px 0;
+      color: #ffd966;
+      font-size: 1.2rem;
+      border-left: 5px solid #ffb347;
+      padding-left: 12px;
+    }
+    .mission-item {
+      background: #1a2c3c;
+      border-radius: 16px;
+      padding: 12px 16px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-left: 4px solid #3e6b8c;
+    }
+    .mission-info {
+      font-size: 0.9rem;
+    }
+    .mission-reward {
+      background: #2a4054;
+      padding: 6px 14px;
+      border-radius: 30px;
+      color: #ffd966;
+      font-weight: 600;
+      font-size: 0.85rem;
+    }
+    .mission-claim {
+      background: #2ecc71;
+      border: none;
+      border-radius: 30px;
+      padding: 6px 16px;
+      font-weight: 600;
+      color: #0a1f14;
+      cursor: pointer;
+      font-size: 0.8rem;
+    }
+    .mission-claim:disabled {
+      background: #3d4f5e;
+      color: #8099aa;
+      cursor: not-allowed;
+    }
+    .withdraw-form {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .withdraw-form label {
+      font-size: 0.9rem;
+      color: #a0b9d0;
+    }
+    .withdraw-form select, .withdraw-form input {
+      background: #1a2c3c;
+      border: 1px solid #31506a;
+      padding: 12px 16px;
+      border-radius: 20px;
+      color: white;
+      font-size: 1rem;
+      outline: none;
+    }
+    .withdraw-form button {
+      margin-top: 6px;
+    }
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid #1e3344;
+      font-size: 0.9rem;
+    }
+    .history-item:last-child {
+      border: none;
+    }
+    .text-muted {
+      color: #8099aa;
+      font-size: 0.8rem;
+    }
+    .coin-badge {
+      background: #ffd96620;
+      border: 1px solid #ffb347;
+      border-radius: 40px;
+      padding: 4px 12px;
+      font-weight: 700;
+      color: #ffd966;
+    }
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+<div class="game-container">
+  <div class="header">
+    <div class="game-title">🧩 FAHRI AJA CUY</div>
+    <div class="saldo-box">
+      <div class="saldo-item"><span>💎</span><span class="value" id="diamondDisplay">0</span></div>
+      <div class="saldo-item"><span>🪙</span><span class="value" id="coinDisplay">0</span></div>
+    </div>
+  </div>
+
+  <!-- Level & Topik -->
+  <div style="display: flex; justify-content: space-between; align-items: center;">
+    <div class="level-indicator" id="levelLabel">Level 1</div>
+    <select id="topicSelect" style="background:#1a2c3c; border:1px solid #31506a; border-radius:30px; padding:8px 16px; color:white; font-weight:600;">
+      <option value="hewan">🐾 Hewan</option>
+      <option value="buah">🍎 Buah</option>
+      <option value="negara">🌍 Negara</option>
+      <option value="profesi">👨‍🍳 Profesi</option>
+    </select>
+  </div>
+
+  <!-- Grid TTS -->
+  <div class="grid-wrapper">
+    <div id="crosswordGrid" class="crossword-grid"></div>
+  </div>
+
+  <!-- Clue -->
+  <div class="clue-area" id="clueArea">
+    <p><span class="clue-across">➡️ Mendatar:</span> <span id="acrossClue">-</span></p>
+    <p><span class="clue-down">⬇️ Menurun:</span> <span id="downClue">-</span></p>
+  </div>
+
+  <!-- Tombol aksi -->
+  <div class="btn-group">
+    <button class="btn btn-primary" id="checkBtn">✅ Periksa</button>
+    <button class="btn" id="nextLevelBtn">⏭️ Level Berikutnya</button>
+  </div>
+
+  <!-- Menu Navigasi -->
+  <div class="nav-menu">
+    <div class="nav-btn" data-panel="misi">📋 Misi</div>
+    <div class="nav-btn" data-panel="tukar">💱 Tukar Diamond</div>
+    <div class="nav-btn" data-panel="tarik">💸 Tarik Saldo</div>
+    <div class="nav-btn" data-panel="riwayat">📜 Riwayat</div>
+  </div>
+
+  <!-- Panel Misi -->
+  <div id="panelMisi" class="panel hidden">
+    <h3>📋 Daftar Misi</h3>
+    <div id="missionList"></div>
+  </div>
+
+  <!-- Panel Tukar -->
+  <div id="panelTukar" class="panel hidden">
+    <h3>💱 Tukar Diamond ke Coin</h3>
+    <p style="font-size:0.9rem; color:#a0b9d0;">1000 Diamond = 10 Coin</p>
+    <p style="font-size:0.9rem; color:#a0b9d0;">10 Coin = Rp10.000</p>
+    <div style="display:flex; gap:10px; margin-top:14px;">
+      <input type="number" id="tukarDiamondInput" placeholder="Jumlah Diamond" style="flex:1; background:#1a2c3c; border:1px solid #31506a; padding:12px; border-radius:20px; color:white;">
+      <button class="btn btn-success" id="tukarBtn" style="padding:12px 24px;">Tukar</button>
+    </div>
+  </div>
+
+  <!-- Panel Tarik Saldo -->
+  <div id="panelTarik" class="panel hidden">
+    <h3>💸 Tarik Saldo</h3>
+    <div class="withdraw-form">
+      <label>Pilih Metode:</label>
+      <select id="withdrawMethod">
+        <option value="OVO">OVO</option>
+        <option value="DANA">DANA</option>
+        <option value="GOPAY">GoPay</option>
+        <option value="QRIS">QRIS</option>
+        <option value="BANK">Transfer Bank</option>
+      </select>
+      <label>Nomor Tujuan / Akun:</label>
+      <input type="text" id="withdrawNumber" placeholder="Masukkan nomor / akun">
+      <label>Jumlah Tarik (Min Rp10.000 - Max Rp200.000)</label>
+      <input type="number" id="withdrawAmount" placeholder="Contoh: 10000" min="10000" max="200000" step="5000">
+      <button class="btn btn-primary" id="tarikBtn">Tarik Sekarang</button>
+    </div>
+  </div>
+
+  <!-- Panel Riwayat -->
+  <div id="panelRiwayat" class="panel hidden">
+    <h3>📜 Riwayat Penarikan</h3>
+    <div id="historyList">
+      <p class="text-muted">Belum ada penarikan.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ========== DATA LEVEL & TOPIK ==========
+  const topics = {
+    hewan: {
+      name: 'Hewan',
+      clues: [
+        { level: 1, across: 'Kucing', down: 'Anjing', acrossClue: 'Hewan berkumis, suka ikan', downClue: 'Hewan setia penjaga rumah' },
+        { level: 2, across: 'Gajah', down: 'Jerapah', acrossClue: 'Hewan berbelalai', downClue: 'Leher panjang' },
+        { level: 3, across: 'Harimau', down: 'Serigala', acrossClue: 'Raja hutan', downClue: 'Hewan melolong' },
+        // ... sampai level 30
+      ]
+    },
+    buah: { name: 'Buah', clues: [] },
+    negara: { name: 'Negara', clues: [] },
+    profesi: { name: 'Profesi', clues: [] }
+  };
+
+  // Generate dummy clues hingga level 30 per topik (agar konsisten)
+  function generateDummyClues(topicKey) {
+    const base = {
+      hewan: { across: ['Kucing','Gajah','Harimau','Kuda','Sapi','Ayam','Bebek','Ikan','Burung','Kelinci'], down: ['Anjing','Jerapah','Serigala','Kambing','Kerbau','Angsa','Lele','Elang','Tikus','Ular'] },
+      buah: { across: ['Apel','Jeruk','Mangga','Pisang','Anggur','Semangka','Melon','Nanas','Pepaya','Durian'], down: ['Manggis','Rambutan','Salak','Duku','Markisa','Strawberry','Blueberry','Alpukat','Belimbing','Jambu'] },
+      negara: { across: ['Indonesia','Malaysia','Singapura','Thailand','Vietnam','Filipina','India','Jepang','Korea','Cina'], down: ['Amerika','Inggris','Prancis','Jerman','Italia','Spanyol','Brasil','Kanada','Australia','Mesir'] },
+      profesi: { across: ['Dokter','Guru','Polisi','Petani','Nelayan','Pedagang','Sopir','Pilot','Chef','Programmer'], down: ['Perawat','Apoteker','Hakim','Jaksa','Tentara','Wartawan','Arsitek','Insinyur','Desainer','Penulis'] }
+    };
+    const data = base[topicKey] || base.hewan;
+    const clues = [];
+    for (let i = 1; i <= 30; i++) {
+      const a = data.across[(i-1) % data.across.length] + (i>10 ? i : '');
+      const d = data.down[(i-1) % data.down.length] + (i>10 ? i : '');
+      clues.push({
+        level: i,
+        across: a,
+        down: d,
+        acrossClue: `Kata ${i} mendatar (${topicKey})`,
+        downClue: `Kata ${i} menurun (${topicKey})`
+      });
+    }
+    return clues;
+  }
+
+  // Isi topik dengan dummy
+  for (let key in topics) {
+    if (!topics[key].clues.length) {
+      topics[key].clues = generateDummyClues(key);
+    }
+  }
+
+  // ========== STATE ==========
+  let currentLevel = parseInt(localStorage.getItem('tts_level')) || 1;
+  let currentTopic = localStorage.getItem('tts_topic') || 'hewan';
+  let diamond = parseInt(localStorage.getItem('tts_diamond')) || 0;
+  let coin = parseInt(localStorage.getItem('tts_coin')) || 0;
+  let history = JSON.parse(localStorage.getItem('tts_history') || '[]');
+  let missions = JSON.parse(localStorage.getItem('tts_missions') || 'null') || [
+    { id: 'm1', name: 'Selesaikan Level 1', target: 1, progress: 0, rewardDiamond: 100, claimed: false },
+    { id: 'm2', name: 'Selesaikan 3 Level', target: 3, progress: 0, rewardDiamond: 250, claimed: false },
+    { id: 'm3', name: 'Kumpulkan 500 Diamond', target: 500, progress: 0, rewardDiamond: 100, claimed: false },
+    { id: 'm4', name: 'Tukar 1000 Diamond', target: 1000, progress: 0, rewardDiamond: 50, claimed: false },
+  ];
+
+  // ========== FUNGSI UTAMA ==========
+  function saveState() {
+    localStorage.setItem('tts_level', currentLevel);
+    localStorage.setItem('tts_topic', currentTopic);
+    localStorage.setItem('tts_diamond', diamond);
+    localStorage.setItem('tts_coin', coin);
+    localStorage.setItem('tts_history', JSON.stringify(history));
+    localStorage.setItem('tts_missions', JSON.stringify(missions));
+  }
+
+  function updateSaldoUI() {
+    document.getElementById('diamondDisplay').textContent = diamond;
+    document.getElementById('coinDisplay').textContent = coin;
+  }
+
+  function getCurrentClue() {
+    const topic = topics[currentTopic];
+    const clue = topic.clues.find(c => c.level === currentLevel);
+    if (!clue) return topic.clues[0] || { across:'Kucing', down:'Anjing', acrossClue:'', downClue:'' };
+    return clue;
+  }
+
+  // ========== RENDER GRID TTS SEDERHANA ==========
+  function renderGrid() {
+    const clue = getCurrentClue();
+    const acrossWord = (clue.across || 'KUCING').toUpperCase();
+    const downWord = (clue.down || 'ANJING').toUpperCase();
+    const gridSize = Math.max(acrossWord.length, downWord.length, 5);
+    const grid = document.getElementById('crosswordGrid');
+    grid.innerHTML = '';
+    grid.style.gridTemplateColumns = `repeat(${gridSize}, 44px)`;
+
+    // Buat array grid
+    const cells = Array.from({ length: gridSize }, () => Array(gridSize).fill(null));
+
+    // Place across at row 0, col 0
+    for (let i = 0; i < acrossWord.length; i++) {
+      cells[0][i] = { across: true, down: false, letter: acrossWord[i], input: '' };
+    }
+    // Place down at row 0, col 0 (intersect)
+    for (let i = 0; i < downWord.length; i++) {
+      if (cells[i][0]) {
+        cells[i][0].down = true;
+        cells[i][0].letter = downWord[i];
+      } else {
+        cells[i][0] = { across: false, down: true, letter: downWord[i], input: '' };
+      }
+    }
+
+    // Simpan data grid ke window untuk pengecekan
+    window.currentGridData = cells;
+
+    for (let r = 0; r < gridSize; r++) {
+      for (let c = 0; c < gridSize; c++) {
+        const cellDiv = document.createElement('div');
+        cellDiv.className = 'cell';
+        if (!cells[r][c]) {
+          cellDiv.classList.add('empty');
+        } else {
+          const input = document.createElement('input');
+          input.type = 'text';
+          input.maxLength = 1;
+          input.dataset.row = r;
+          input.dataset.col = c;
+          input.value = cells[r][c].input || '';
+          input.addEventListener('input', (e) => {
+            const val = e.target.value.toUpperCase().slice(0,1);
+            e.target.value = val;
+            cells[r][c].input = val;
+          });
+          cellDiv.appendChild(input);
+        }
+        grid.appendChild(cellDiv);
+      }
+    }
+
+    // Update clue
+    document.getElementById('acrossClue').textContent = clue.acrossClue || `Isi mendatar: ${acrossWord}`;
+    document.getElementById('downClue').textContent = clue.downClue || `Isi menurun: ${downWord}`;
+    document.getElementById('levelLabel').textContent = `Level ${currentLevel}`;
+  }
+
+  // ========== CEK JAWABAN ==========
+  function checkAnswers() {
+    const clue = getCurrentClue();
+    const acrossWord = (clue.across || 'KUCING').toUpperCase();
+    const downWord = (clue.down || 'ANJING').toUpperCase();
+    const cells = window.currentGridData;
+    if (!cells) return;
+
+    let allCorrect = true;
+    const inputs = document.querySelectorAll('#crosswordGrid input');
+    inputs.forEach(inp => {
+      const r = parseInt(inp.dataset.row);
+      const c = parseInt(inp.dataset.col);
+      const cellData = cells[r][c];
+      if (!cellData) return;
+      const userLetter = inp.value.toUpperCase();
+      if (userLetter !== cellData.letter) {
+        allCorrect = false;
+        inp.parentElement.style.background = '#b33e3e';
+      } else {
+        inp.parentElement.style.background = '#1e8a5e';
+        inp.parentElement.classList.add('correct');
+      }
+    });
+
+    if (allCorrect) {
+      // Hadiah
+      const reward = 50 + currentLevel * 10;
+      diamond += reward;
+      // Update misi progress
+      missions.forEach(m => {
+        if (!m.claimed) {
+          if (m.id === 'm1' && currentLevel >= 1) m.progress = 1;
+          if (m.id === 'm2' && currentLevel >= 3) m.progress = 3;
+        }
+      });
+      // Misi diamond
+      const missionDiamond = missions.find(m => m.id === 'm3');
+      if (missionDiamond && !missionDiamond.claimed) {
+        missionDiamond.progress = Math.min(missionDiamond.target, diamond);
+      }
+      updateSaldoUI();
+      saveState();
+      renderMissions();
+
+      alert(`🎉 Benar semua! Kamu dapat ${reward} Diamond!`);
+      // Naik level otomatis?
+    } else {
+      alert('❌ Masih ada yang salah. Coba periksa lagi!');
+    }
+  }
+
+  function nextLevel() {
+    if (currentLevel < 30) {
+      currentLevel++;
+    } else {
+      alert('🏆 Selamat! Kamu sudah mencapai Level 30!');
+      return;
+    }
+    saveState();
+    renderGrid();
+    document.getElementById('levelLabel').textContent = `Level ${currentLevel}`;
+    // reset input
+    document.querySelectorAll('#crosswordGrid input').forEach(i => i.value = '');
+    renderMissions();
+  }
+
+  // ========== MISI ==========
+  function renderMissions() {
+    const container = document.getElementById('missionList');
+    container.innerHTML = '';
+    missions.forEach(m => {
+      const div = document.createElement('div');
+      div.className = 'mission-item';
+      const progressText = m.id === 'm3' ? `${m.progress}/${m.target}` : `${m.progress}/${m.target}`;
+      div.innerHTML = `
+        <div class="mission-info">
+          <strong>${m.name}</strong><br>
+          <span class="text-muted">Progres: ${progressText}</span>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <span class="mission-reward">+${m.rewardDiamond} 💎</span>
+          <button class="mission-claim" data-id="${m.id}" ${m.claimed || m.progress < m.target ? 'disabled' : ''}>Ambil</button>
+        </div>
+      `;
+      container.appendChild(div);
+    });
+
+    container.querySelectorAll('.mission-claim').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const id = e.target.dataset.id;
+        const mission = missions.find(m => m.id === id);
+        if (mission && !mission.claimed && mission.progress >= mission.target) {
+          mission.claimed = true;
+          diamond += mission.rewardDiamond;
+          updateSaldoUI();
+          saveState();
+          renderMissions();
+          alert(`Misi selesai! +${mission.rewardDiamond} Diamond`);
+        }
+      });
+    });
+  }
+
+  // ========== TUKAR DIAMOND ==========
+  function tukarDiamond() {
+    const input = document.getElementById('tukarDiamondInput');
+    const amount = parseInt(input.value);
+    if (isNaN(amount) || amount < 1000) {
+      alert('Minimal 1000 Diamond untuk ditukar.');
+      return;
+    }
+    if (amount > diamond) {
+      alert('Diamond tidak cukup!');
+      return;
+    }
+    if (amount % 1000 !== 0) {
+      alert('Harus kelipatan 1000 Diamond.');
+      return;
+    }
+    const coinGain = (amount / 1000) * 10;
+    diamond -= amount;
+    coin += coinGain;
+    updateSaldoUI();
+    saveState();
+    renderMissions();
+    input.value = '';
+    alert(`Berhasil menukar ${amount} Diamond menjadi ${coinGain} Coin.`);
+  }
+
+  // ========== TARIK SALDO ==========
+  function tarikSaldo() {
+    const method = document.getElementById('withdrawMethod').value;
+    const number = document.getElementById('withdrawNumber').value.trim();
+    const amount = parseInt(document.getElementById('withdrawAmount').value);
+
+    if (!number) {
+      alert('Masukkan nomor tujuan.');
+      return;
+    }
+    if (isNaN(amount) || amount < 10000) {
+      alert('Minimal penarikan Rp10.000.');
+      return;
+    }
+    if (amount > 200000) {
+      alert('Maksimal penarikan Rp200.000.');
+      return;
+    }
+    // Konversi coin: 10 coin = 10k, jadi 1 coin = 1000 rupiah?  10 coin = Rp10.000 => 1 coin = Rp1.000
+    const coinNeeded = amount / 1000;
+    if (coin < coinNeeded) {
+      alert(`Coin tidak cukup. Kamu butuh ${coinNeeded} coin, saldo coin kamu ${coin}.`);
+      return;
+    }
+    coin -= coinNeeded;
+    const date = new Date().toLocaleString();
+    history.unshift({ date, method, number, amount, status: 'Diproses' });
+    updateSaldoUI();
+    saveState();
+    renderHistory();
+    document.getElementById('withdrawNumber').value = '';
+    document.getElementById('withdrawAmount').value = '';
+    alert(`Penarikan Rp${amount.toLocaleString()} ke ${method} ${number} sedang diproses.`);
+
+    // Redirect ke fakereward.html (di direktori yang sama)
+    window.location.href = 'fakereward.html';
+  }
+
+  function renderHistory() {
+    const container = document.getElementById('historyList');
+    if (history.length === 0) {
+      container.innerHTML = '<p class="text-muted">Belum ada penarikan.</p>';
+      return;
+    }
+    container.innerHTML = history.map(h => `
+      <div class="history-item">
+        <div><strong>${h.method}</strong> ${h.number}</div>
+        <div>Rp${h.amount.toLocaleString()}</div>
+        <div class="text-muted">${h.date}</div>
+      </div>
+    `).join('');
+  }
+
+  // ========== NAVIGASI PANEL ==========
+  document.querySelectorAll('.nav-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const panelId = 'panel' + btn.dataset.panel.charAt(0).toUpperCase() + btn.dataset.panel.slice(1);
+      document.querySelectorAll('.panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(panelId).classList.remove('hidden');
+      if (btn.dataset.panel === 'misi') renderMissions();
+      if (btn.dataset.panel === 'riwayat') renderHistory();
+    });
+  });
+
+  // ========== INISIALISASI ==========
+  document.addEventListener('DOMContentLoaded', () => {
+    // Set topik select
+    const select = document.getElementById('topicSelect');
+    select.value = currentTopic;
+    select.addEventListener('change', (e) => {
+      currentTopic = e.target.value;
+      saveState();
+      renderGrid();
+    });
+
+    // Tombol
+    document.getElementById('checkBtn').addEventListener('click', checkAnswers);
+    document.getElementById('nextLevelBtn').addEventListener('click', nextLevel);
+    document.getElementById('tukarBtn').addEventListener('click', tukarDiamond);
+    document.getElementById('tarikBtn').addEventListener('click', tarikSaldo);
+
+    updateSaldoUI();
+    renderGrid();
+    renderMissions();
+    renderHistory();
+  });
+</script>
+</body>
+</html>
