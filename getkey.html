@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fahri Aja Cuy - GetKey</title>
+<style>
+  :root{
+    --bg:#050814; --panel:#0B1026; --card:#121A36;
+    --blue:#2E5BFF; --purple:#8A2BE2; --purple-neon:#B026FF;
+    --text:#E6F0FF; --muted:#6B82A6;
+    --border:3px solid #050814; --border-purple:2px solid #8A2BE2;
+    --shadow:6px 6px 0 #050814; --shadow-purple:0 0 15px rgba(138,43,226,.4);
+    --radius:12px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;font-family:'Courier New',monospace;-webkit-tap-highlight-color:transparent}
+  body{background:var(--bg);color:var(--text);min-height:100vh;padding:24px;display:flex;align-items:center;justify-content:center;background-image:radial-gradient(circle at 50% 0%, rgba(46,91,255,.15) 0%, transparent 60%)}
+  
+  .wrap{width:100%;max-width:440px}
+  
+  .header{text-align:center;margin-bottom:24px}
+  .header h1{font-size:24px;font-weight:900;text-transform:uppercase;letter-spacing:-1px;text-shadow:2px 2px 0 var(--purple)}
+  .header h1 span{color:var(--purple-neon)}
+  .header p{font-size:10px;color:var(--muted);letter-spacing:2px;margin-top:4px}
+
+  .card{background:var(--panel);border:var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;margin-bottom:16px}
+  
+  .step{display:flex;align-items:center;gap:12px;margin-bottom:16px;background:var(--card);padding:12px 16px;border-radius:10px;border:var(--border-purple);cursor:pointer;transition:.2s}
+  .step.done{border-color:#00FF88;background:rgba(0,255,136,.05)}
+  .step .ico{width:32px;height:32px;background:var(--purple);border-radius:8px;display:grid;place-items:center;font-weight:900;color:#fff;border:2px solid var(--bg)}
+  .step.done .ico{background:#00FF88;color:var(--bg)}
+  .step .text{flex:1;font-size:12px;font-weight:bold}
+  .step .status{font-size:16px;font-weight:900;color:var(--muted)}
+  .step.done .status{color:#00FF88}
+
+  .quiz-box{background:var(--card);padding:16px;border-radius:10px;border:2px dashed var(--purple);margin-bottom:16px}
+  .quiz-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+  .quiz-row:last-child{margin-bottom:0}
+  .quiz-q{font-size:14px;font-weight:900}
+  .quiz-input{width:60px;background:var(--bg);border:2px solid var(--purple);border-radius:6px;color:#fff;padding:6px;text-align:center;font-family:inherit;font-weight:bold;font-size:14px;outline:none}
+  .quiz-input:focus{border-color:var(--purple-neon)}
+
+  .btn{width:100%;padding:14px;font-weight:900;font-size:14px;letter-spacing:2px;text-transform:uppercase;cursor:pointer;border:var(--border);border-radius:10px;box-shadow:3px 3px 0 var(--bg);transition:.1s;font-family:inherit}
+  .btn:active{transform:translate(3px,3px);box-shadow:none}
+  .btn.primary{background:var(--blue);color:#fff}
+  .btn.purple{background:var(--purple);color:#fff}
+  .btn:disabled{background:#1A2035;color:#4A5A75;cursor:not-allowed;box-shadow:none;transform:none;border-color:#1A2035}
+
+  .key-result{background:var(--bg);border:2px solid #00FF88;border-radius:10px;padding:16px;text-align:center;display:none;margin-top:16px;position:relative}
+  .key-result.show{display:block}
+  .key-text{font-size:20px;font-weight:900;color:#00FF88;letter-spacing:2px;margin-bottom:8px}
+  .key-timer{font-size:10px;color:var(--muted);margin-bottom:12px}
+  .btn-copy{background:#00FF88;color:var(--bg);padding:8px;font-size:12px;border-radius:6px;border:none;font-weight:bold;cursor:pointer;width:100%}
+
+  #toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(120%);background:var(--purple);color:#fff;padding:10px 20px;border-radius:8px;font-weight:bold;font-size:12px;transition:.3s;z-index:99}
+  #toast.show{transform:translateX(-50%) translateY(0)}
+
+  .cooldown-text{text-align:center;font-size:12px;color:#FF3355;font-weight:bold;display:none;margin-top:12px}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <div class="header">
+    <h1>FahriModz <span>GetKey</span></h1>
+    <p>Complete task to generate access key</p>
+  </div>
+
+  <div class="card">
+    <div class="step" id="step-wa" onclick="doTask('wa')">
+      <div class="ico">1</div>
+      <div class="text">Join Saluran WhatsApp</div>
+      <div class="status" id="stat-wa">○</div>
+    </div>
+
+    <div class="step" id="step-tt" onclick="doTask('tt')">
+      <div class="ico">2</div>
+      <div class="text">Follow TikTok Developer</div>
+      <div class="status" id="stat-tt">○</div>
+    </div>
+
+    <div class="quiz-box">
+      <div style="font-size:10px;color:var(--purple-neon);font-weight:bold;margin-bottom:8px;letter-spacing:1px;">PERTANYAAN MATEMATIKA</div>
+      <div class="quiz-row">
+        <div class="quiz-q" id="q1">5 + 3 =</div>
+        <input type="number" class="quiz-input" id="ans1" oninput="checkQuiz()">
+      </div>
+      <div class="quiz-row">
+        <div class="quiz-q" id="q2">10 + 2 =</div>
+        <input type="number" class="quiz-input" id="ans2" oninput="checkQuiz()">
+      </div>
+    </div>
+
+    <button class="btn primary" id="btnGen" onclick="generateKey()" disabled>Generate Key</button>
+    <div class="cooldown-text" id="cooldownText">Cooldown: 40:00</div>
+
+    <div class="key-result" id="keyResult">
+      <div class="key-text" id="keyText">-</div>
+      <div class="key-timer" id="keyTimer">Berlaku 1 Jam</div>
+      <button class="btn-copy" onclick="copyKey()">COPY KEY</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const BASE = "https://rielverse-client-default-rtdb.asia-southeast1.firebasedatabase.app";
+
+let state = { wa: false, tt: false, quiz: false };
+let q1Correct, q2Correct;
+let cooldownInterval;
+
+function generateMath() {
+  const a1 = Math.floor(Math.random() * 10) + 1;
+  const b1 = Math.floor(Math.random() * 10) + 1;
+  q1Correct = a1 + b1;
+  document.getElementById('q1').innerText = `${a1} + ${b1} =`;
+
+  const a2 = Math.floor(Math.random() * 10) + 1;
+  const b2 = Math.floor(Math.random() * 10) + 1;
+  q2Correct = a2 + b2;
+  document.getElementById('q2').innerText = `${a2} + ${b2} =`;
+}
+
+function doTask(type) {
+  if (type === 'wa') {
+    state.wa = true;
+    document.getElementById('step-wa').classList.add('done');
+    document.getElementById('stat-wa').innerText = '✓';
+    window.open('https://whatsapp.com/channel/0029Vb8Gn6k6BIEdipNirk0g', '_blank');
+  } else if (type === 'tt') {
+    state.tt = true;
+    document.getElementById('step-tt').classList.add('done');
+    document.getElementById('stat-tt').innerText = '✓';
+    window.open('https://tiktok.com/@fahrinovianzz_', '_blank');
+  }
+  checkReady();
+}
+
+function checkQuiz() {
+  const a1 = parseInt(document.getElementById('ans1').value);
+  const a2 = parseInt(document.getElementById('ans2').value);
+  state.quiz = (a1 === q1Correct) && (a2 === q2Correct);
+  checkReady();
+}
+
+function checkReady() {
+  const btn = document.getElementById('btnGen');
+  if (state.wa && state.tt && state.quiz) {
+    btn.disabled = false;
+  } else {
+    btn.disabled = true;
+  }
+}
+
+async function generateKey() {
+  const btn = document.getElementById('btnGen');
+  btn.innerText = "Membuat Key...";
+  btn.disabled = true;
+
+  const block1 = Math.random().toString(36).substring(2, 5).toUpperCase();
+  const block2 = Math.random().toString(36).substring(2, 5).toUpperCase();
+  const newKey = `RiiX-${block1}-${block2}`;
+  
+  const now = Date.now();
+  const expiredAt = now + (60 * 60 * 1000);
+
+  const keyData = {
+    key: newKey,
+    created_at: now,
+    expired_at: expiredAt
+  };
+
+  try {
+    const res = await fetch(BASE + "/keys/" + newKey + ".json", {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(keyData)
+    });
+
+    if (!res.ok) throw new Error("Gagal konek database");
+
+    document.getElementById('keyResult').classList.add('show');
+    document.getElementById('keyText').innerText = newKey;
+    document.getElementById('keyTimer').innerText = "Berlaku hingga 1 Jam dari sekarang";
+    
+    btn.innerText = "Key Berhasil Dibuat!";
+    btn.classList.remove('primary');
+    btn.classList.add('purple');
+
+    const cooldownMs = 40 * 60 * 1000;
+    localStorage.setItem('xrat_cooldown', now + cooldownMs);
+    startCooldown();
+
+  } catch(e) {
+    toast('Error: ' + e.message);
+    btn.innerText = "Generate Key";
+    btn.disabled = false;
+  }
+}
+
+function startCooldown() {
+  const cdEnd = parseInt(localStorage.getItem('xrat_cooldown'));
+  if (!cdEnd) return;
+
+  const btn = document.getElementById('btnGen');
+  const cdText = document.getElementById('cooldownText');
+  cdText.style.display = 'block';
+
+  clearInterval(cooldownInterval);
+  cooldownInterval = setInterval(() => {
+    const now = Date.now();
+    const diff = cdEnd - now;
+
+    if (diff <= 0) {
+      clearInterval(cooldownInterval);
+      localStorage.removeItem('xrat_cooldown');
+      cdText.style.display = 'none';
+      btn.disabled = false;
+      btn.innerText = "Generate Key";
+      btn.classList.remove('purple');
+      btn.classList.add('primary');
+      toast("Cooldown selesai, kamu bisa generate lagi.");
+    } else {
+      const m = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+      const s = Math.floor((diff % (1000 * 60)) / 1000);
+      cdText.innerText = `Cooldown: ${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`;
+      btn.disabled = true;
+      btn.innerText = "Tunggu Cooldown";
+    }
+  }, 1000);
+}
+
+function copyKey() {
+  const key = document.getElementById('keyText').innerText;
+  if (!key || key === '-') return;
+
+  navigator.clipboard.writeText(key).then(() => {
+    toast('Key tersalin ke clipboard!');
+  }).catch(() => {
+    const ta = document.createElement("textarea");
+    ta.value = key;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand("copy");
+    document.body.removeChild(ta);
+    toast('Key tersalin!');
+  });
+}
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+window.addEventListener('load', () => {
+  generateMath();
+  const cdEnd = parseInt(localStorage.getItem('xrat_cooldown'));
+  if (cdEnd && Date.now() < cdEnd) {
+    startCooldown();
+  }
+});
+</script>
+</body>
+</html>
