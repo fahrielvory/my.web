@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>RiiLenz Injector — Download</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
+
+  html, body {
+    width: 100%; min-height: 100%;
+    background: #f4f9ff; color: #0a2540;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body::before {
+    content: ""; position: fixed; inset: 0; z-index: -3;
+    background:
+      radial-gradient(ellipse at 50% 0%, rgba(0,170,255,.22) 0%, transparent 55%),
+      radial-gradient(ellipse at 0% 40%, rgba(0,120,255,.13) 0%, transparent 50%),
+      radial-gradient(ellipse at 100% 65%, rgba(0,150,255,.13) 0%, transparent 50%),
+      radial-gradient(circle at 50% 100%, rgba(0,190,255,.15) 0%, transparent 60%),
+      #ffffff;
+  }
+
+  body::after {
+    content: ""; position: fixed; inset: 0; z-index: -2; pointer-events: none;
+    background-image:
+      linear-gradient(rgba(0,140,255,.07) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,140,255,.07) 1px, transparent 1px);
+    background-size: 36px 36px;
+    mask-image: radial-gradient(ellipse at 50% 100%, #000 10%, transparent 75%);
+    -webkit-mask-image: radial-gradient(ellipse at 50% 100%, #000 10%, transparent 75%);
+  }
+
+  .hud-corner { position: fixed; width: 40px; height: 40px; z-index: 9997; pointer-events: none; }
+  .hud-corner.tl { top: 12px; left: 12px; border-top: 3px solid #0099ff; border-left: 3px solid #0099ff; border-top-left-radius: 6px; }
+  .hud-corner.tr { top: 12px; right: 12px; border-top: 3px solid #0099ff; border-right: 3px solid #0099ff; border-top-right-radius: 6px; }
+  .hud-corner.bl { bottom: 12px; left: 12px; border-bottom: 3px solid #0099ff; border-left: 3px solid #0099ff; border-bottom-left-radius: 6px; }
+  .hud-corner.br { bottom: 12px; right: 12px; border-bottom: 3px solid #0099ff; border-right: 3px solid #0099ff; border-bottom-right-radius: 6px; }
+
+  .screen-frame {
+    position: fixed; inset: 6px; border: 1px solid rgba(0,150,255,.22);
+    border-radius: 14px; pointer-events: none; z-index: 9996;
+  }
+
+  .wrap {
+    width: 100%; max-width: 480px; margin: 0 auto;
+    padding: 44px 16px 64px; position: relative; z-index: 2;
+  }
+
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 14px;
+  }
+
+  .back-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 7px 14px; border-radius: 30px; text-decoration: none;
+    font-size: .6rem; font-weight: 800; letter-spacing: 1.2px;
+    text-transform: uppercase; color: #0066cc;
+    background: linear-gradient(180deg, rgba(235,248,255,.95), rgba(215,238,255,.9));
+    border: 1px solid rgba(0,150,255,.5);
+    box-shadow: 0 2px 8px rgba(0,130,255,.12);
+  }
+  .back-btn svg { width: 14px; height: 14px; }
+
+  .status-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px 12px; border-radius: 30px;
+    font-size: .55rem; font-weight: 800; letter-spacing: 1.2px;
+    text-transform: uppercase; color: #07529e;
+    background: rgba(225,243,255,.9);
+    border: 1px solid rgba(0,150,255,.45);
+  }
+
+  .dot-live {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: #00b35c;
+    box-shadow: 0 0 8px #00d06a;
+    animation: blink 1.4s infinite;
+  }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: .35; }
+  }
+
+  .logo-stage { text-align: center; margin-bottom: 4px; }
+
+  .brand {
+    font-size: clamp(1.4rem, 6.6vw, 1.9rem);
+    font-weight: 900; letter-spacing: 2px; line-height: 1.1;
+    background: linear-gradient(180deg, #0a3c7a 0%, #0d6fd6 35%, #19a4ff 70%, #003a8c 100%);
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-transform: uppercase; white-space: nowrap;
+  }
+
+  .sub-wrap { text-align: center; margin-bottom: 16px; }
+
+  .sub {
+    display: inline-block; margin-top: 7px; padding: 4px 14px;
+    font-size: .52rem; letter-spacing: 2px; color: #07529e;
+    text-transform: uppercase; font-weight: 700;
+    border: 1px solid rgba(0,150,255,.5); border-radius: 30px;
+    background: rgba(225,243,255,.9); white-space: nowrap;
+  }
+
+  .card {
+    position: relative; width: 100%;
+    background: linear-gradient(160deg, rgba(255,255,255,.96), rgba(235,247,255,.94));
+    border: 1px solid rgba(0,150,255,.32);
+    border-radius: 16px; padding: 16px 14px;
+    margin-bottom: 16px;
+    box-shadow: 0 6px 18px rgba(0,120,255,.10), inset 0 1px 0 #fff;
+    overflow: hidden;
+  }
+
+  .card::before, .card::after {
+    content: ""; position: absolute; width: 12px; height: 12px; pointer-events: none;
+  }
+  .card::before { top: 6px; left: 6px; border-top: 2px solid #0099ff; border-left: 2px solid #0099ff; border-top-left-radius: 3px; }
+  .card::after { bottom: 6px; right: 6px; border-bottom: 2px solid #0099ff; border-right: 2px solid #0099ff; border-bottom-right-radius: 3px; }
+
+  .card-title {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: .58rem; font-weight: 800; letter-spacing: 1.8px;
+    text-transform: uppercase; color: #fff;
+    background: linear-gradient(180deg, #1ab2ff, #0066cc);
+    border: 1px solid #7fdcff; border-radius: 7px;
+    padding: 4px 10px; margin-bottom: 13px; white-space: nowrap;
+  }
+  .card-title::before { content: "◆"; font-size: .5rem; }
+
+  .app-hero { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
+
+  .app-icon {
+    width: 68px; height: 68px; border-radius: 18px;
+    background: linear-gradient(180deg, #35c6ff 0%, #0084e8 50%, #0047b3 100%);
+    border: 2px solid #8be9ff;
+    box-shadow: 0 6px 18px rgba(0,140,255,.4), inset 0 1px 0 rgba(255,255,255,.6);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .app-icon svg { width: 38px; height: 38px; }
+
+  .app-meta h1 {
+    font-size: 1.05rem; font-weight: 900; letter-spacing: .6px;
+    color: #0a3c7a; text-transform: uppercase;
+  }
+
+  .app-meta .ver {
+    font-size: .58rem; font-weight: 800; letter-spacing: 1.4px;
+    color: #0077e0; text-transform: uppercase; margin-top: 3px;
+  }
+
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+
+  .tag {
+    font-size: .5rem; font-weight: 800; letter-spacing: .8px;
+    text-transform: uppercase; padding: 3px 8px;
+    border-radius: 30px; color: #07529e;
+    background: rgba(225,243,255,.95);
+    border: 1px solid rgba(0,150,255,.4);
+  }
+
+  .tag.green {
+    color: #0f6b42;
+    background: rgba(220,250,235,.95);
+    border-color: rgba(35,178,109,.45);
+  }
+
+  .desc { font-size: .7rem; color: #2a5075; line-height: 1.75; }
+
+  .features {
+    list-style: none;
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 8px; margin-top: 12px;
+  }
+
+  .features li {
+    display: flex; align-items: center; gap: 7px;
+    padding: 8px 10px; border-radius: 10px;
+    background: linear-gradient(180deg, rgba(225,243,255,.92), rgba(205,232,255,.6));
+    border: 1px solid rgba(0,150,255,.28);
+    font-size: .58rem; font-weight: 800; color: #24527d;
+    letter-spacing: .4px;
+  }
+  .features li svg { width: 14px; height: 14px; flex-shrink: 0; color: #0088e8; }
+
+  /* FITUR LIST */
+  .feature-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .feature-list li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: linear-gradient(180deg, rgba(225,243,255,.92), rgba(205,232,255,.62));
+    border: 1px solid rgba(0,150,255,.28);
+    font-size: .64rem;
+    font-weight: 800;
+    color: #0a3c7a;
+    letter-spacing: .5px;
+    text-transform: uppercase;
+  }
+
+  .feature-list .f-icon {
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+    background: linear-gradient(180deg, #35c6ff, #0066cc);
+    border: 1px solid #8be9ff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: #ffffff;
+  }
+
+  .feature-list .f-icon svg { width: 15px; height: 15px; }
+
+  .feature-list .f-status {
+    margin-left: auto;
+    font-size: .5rem;
+    font-weight: 900;
+    letter-spacing: 1px;
+    padding: 3px 9px;
+    border-radius: 30px;
+    color: #0f6b42;
+    background: rgba(220,250,235,.95);
+    border: 1px solid rgba(35,178,109,.45);
+    white-space: nowrap;
+  }
+
+  .btn-download {
+    width: 100%; padding: 16px;
+    border: 1.5px solid #8be9ff; border-radius: 14px;
+    cursor: pointer; font-family: inherit;
+    font-weight: 900; font-size: .8rem; letter-spacing: 2px;
+    text-transform: uppercase; color: #fff;
+    background: linear-gradient(180deg, #35c6ff 0%, #0084e8 45%, #0047b3 100%);
+    box-shadow: 0 5px 16px rgba(0,140,255,.35), inset 0 1px 0 rgba(255,255,255,.55);
+    display: flex; align-items: center; justify-content: center; gap: 9px;
+    text-decoration: none; margin-bottom: 11px; transition: .15s;
+  }
+  .btn-download:hover { background: linear-gradient(180deg, #59d6ff 0%, #0d9bff 45%, #0059d6 100%); }
+  .btn-download:active { transform: scale(.98); }
+  .btn-download svg { width: 19px; height: 19px; }
+
+  .btn-getkey {
+    width: 100%; padding: 14px; border-radius: 14px;
+    cursor: pointer; font-family: inherit;
+    font-weight: 900; font-size: .72rem; letter-spacing: 1.8px;
+    text-transform: uppercase; color: #0066cc; text-decoration: none;
+    background: linear-gradient(180deg, rgba(235,248,255,.95), rgba(215,238,255,.9));
+    border: 1.5px solid rgba(0,150,255,.55);
+    display: flex; align-items: center; justify-content: center; gap: 9px;
+    transition: .15s;
+  }
+  .btn-getkey:hover { border-color: #0099ff; color: #004c99; }
+  .btn-getkey:active { transform: scale(.98); }
+  .btn-getkey svg { width: 18px; height: 18px; }
+
+  .download-note {
+    font-size: .55rem; color: #5a8db8;
+    text-align: center; margin-top: 9px;
+    letter-spacing: .4px; line-height: 1.5;
+  }
+
+  .info-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px;
+  }
+
+  .info-box {
+    padding: 10px; border-radius: 11px;
+    background: linear-gradient(180deg, rgba(225,243,255,.92), rgba(205,232,255,.6));
+    border: 1px solid rgba(0,150,255,.28);
+  }
+  .info-box .lbl {
+    font-size: .48rem; font-weight: 800; letter-spacing: 1.2px;
+    text-transform: uppercase; color: #5a8db8;
+  }
+  .info-box .val {
+    font-size: .68rem; font-weight: 800; color: #0a3c7a; margin-top: 3px;
+  }
+
+  .dev-card { display: flex; align-items: center; gap: 12px; }
+
+  .dev-avatar {
+    width: 46px; height: 46px;
+    border-radius: 14px;
+    background: linear-gradient(180deg, #35c6ff 0%, #0084e8 50%, #0047b3 100%);
+    border: 2px solid #8be9ff;
+    box-shadow: 0 4px 12px rgba(0,140,255,.3);
+    display: flex; align-items: center; justify-content: center;
+    color: #ffffff; font-weight: 900; font-size: .9rem; flex-shrink: 0;
+  }
+
+  .dev-info .dev-name {
+    font-size: .78rem; font-weight: 900; color: #0a3c7a; letter-spacing: .4px;
+  }
+
+  .dev-info .dev-role {
+    font-size: .52rem; font-weight: 800; letter-spacing: 1.2px;
+    text-transform: uppercase; color: #0077e0; margin-top: 2px;
+  }
+
+  .dev-info .dev-handle {
+    display: inline-block; margin-top: 5px; padding: 3px 9px;
+    border-radius: 30px; font-size: .54rem; font-weight: 800;
+    color: #07529e; background: rgba(225,243,255,.95);
+    border: 1px solid rgba(0,150,255,.45); letter-spacing: .4px;
+  }
+
+  .footer {
+    text-align: center; font-size: .52rem; color: #6b93b8;
+    letter-spacing: 1.5px; margin-top: 22px; text-transform: uppercase;
+    line-height: 1.9;
+  }
+
+  .footer strong { color: #0a4a8f; font-weight: 800; letter-spacing: 1px; }
+</style>
+</head>
+<body>
+
+<div class="hud-corner tl"></div>
+<div class="hud-corner tr"></div>
+<div class="hud-corner bl"></div>
+<div class="hud-corner br"></div>
+<div class="screen-frame"></div>
+
+<div class="wrap">
+
+  <div class="topbar">
+    <a class="back-btn" href="index.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15 18l-6-6 6-6"/>
+      </svg>
+      Back
+    </a>
+    <span class="status-pill"><span class="dot-live"></span> Server Online</span>
+  </div>
+
+  <div class="logo-stage">
+    <div class="brand">RIILENZ INJECTOR</div>
+  </div>
+  <div class="sub-wrap">
+    <span class="sub">Free Fire · All Android</span>
+  </div>
+
+  <!-- HERO APP -->
+  <div class="card">
+    <div class="card-title">Informasi Aplikasi</div>
+
+    <div class="app-hero">
+      <div class="app-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/>
+        </svg>
+      </div>
+      <div class="app-meta">
+        <h1>RiiLenz Injector</h1>
+        <div class="ver">Versi 1.0 · Build Stabil</div>
+        <div class="tags">
+          <span class="tag green">✔ Secure</span>
+          <span class="tag green">✔ Safe</span>
+          <span class="tag">⚡ Gacor</span>
+          <span class="tag">📱 All Android</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="desc">
+      RiiLenz Injector adalah aplikasi pendukung untuk Free Fire yang dirancang dengan
+      prioritas keamanan, kestabilan, dan kompatibilitas penuh di seluruh perangkat Android.
+      Aplikasi ini ringan, mudah digunakan, dan sudah melalui tahap optimasi agar performa
+      tetap lancar saat digunakan.
+    </div>
+
+    <ul class="features">
+      <li>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7l8-4z"/><path d="M9 12l2 2 4-4"/></svg>
+        Secure &amp; Safe
+      </li>
+      <li>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg>
+        Performa Gacor
+      </li>
+      <li>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M10 18h4"/></svg>
+        All Android
+      </li>
+      <li>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12l2.5 2.5L16 9"/></svg>
+        Mudah Digunakan
+      </li>
+    </ul>
+  </div>
+
+  <!-- FITUR LIST -->
+  <div class="card">
+    <div class="card-title">Fitur List</div>
+    <ul class="feature-list">
+      <li>
+        <span class="f-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"/>
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 3v3M12 18v3M3 12h3M18 12h3"/>
+          </svg>
+        </span>
+        AIMBOT 100%
+        <span class="f-status">ACTIVE</span>
+      </li>
+    </ul>
+  </div>
+
+  <!-- DETAIL -->
+  <div class="card">
+    <div class="card-title">Detail File</div>
+    <div class="info-grid">
+      <div class="info-box">
+        <div class="lbl">Nama File</div>
+        <div class="val">RiiLenz_V1.0.apk</div>
+      </div>
+      <div class="info-box">
+        <div class="lbl">Versi</div>
+        <div class="val">1.0</div>
+      </div>
+      <div class="info-box">
+        <div class="lbl">Platform</div>
+        <div class="val">Android 7+</div>
+      </div>
+      <div class="info-box">
+        <div class="lbl">Status</div>
+        <div class="val">Stabil</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOMBOL -->
+  <div class="card">
+    <div class="card-title">Download &amp; Akses</div>
+
+    <a class="btn-download"
+       href="https://raw.githubusercontent.com/fahrielvory/my.web/2a092ceda3fce80ed377ebbcf0e4dea99d042fc9/RiiLenz_V1.0.apk"
+       download="RiiLenz_V1.0.apk"
+       target="_blank"
+       rel="noopener">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 3v12"/>
+        <path d="M7 10l5 5 5-5"/>
+        <path d="M5 21h14"/>
+      </svg>
+      Start Download
+    </a>
+
+    <a class="btn-getkey" href="getkeys.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="8" cy="15" r="4"/>
+        <path d="M10.5 12.5L20 3l2 2-3 3 2 2-2 2-2-2-3 3"/>
+        <circle cx="17" cy="6" r="1" fill="currentColor" stroke="none"/>
+      </svg>
+      Get Key App
+    </a>
+
+    <div class="download-note">
+      Tombol Start Download akan langsung mengunduh file APK ke perangkat kamu.
+      Pastikan izin unduhan dari browser sudah aktif.
+    </div>
+  </div>
+
+  <!-- INFORMASI PENGEMBANG -->
+  <div class="card">
+    <div class="card-title">Informasi Pengembang</div>
+    <div class="dev-card">
+      <div class="dev-avatar">FN</div>
+      <div class="dev-info">
+        <div class="dev-name">Fahri Noviansyah</div>
+        <div class="dev-role">Developer &amp; Maintainer</div>
+        <span class="dev-handle">@fahrinovians dev</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    © FAHRI AJA CUY 2025<br>
+    Developed by <strong>@fahrinovians dev</strong>
+  </div>
+</div>
+
+</body>
+</html>
