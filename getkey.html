@@ -2,312 +2,267 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
-<title>Get Key — Fahri Aja Cuy</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FahriModz GetKey</title>
 <style>
-  *{margin:0;padding:0;box-sizing:border-box;font-family:'Courier New',monospace}
-  html,body{min-height:100%;background:#07020f;color:#fff;overflow-x:hidden}
-  body::before{content:"";position:fixed;inset:0;z-index:-2;
-    background:
-      radial-gradient(circle at 20% 10%,rgba(140,40,255,.35),transparent 45%),
-      radial-gradient(circle at 80% 80%,rgba(90,20,180,.32),transparent 45%),
-      radial-gradient(circle at 50% 50%,rgba(50,10,110,.28),transparent 60%);
-    animation:bgPulse 12s ease-in-out infinite alternate}
-  @keyframes bgPulse{0%{filter:hue-rotate(0) brightness(1)}100%{filter:hue-rotate(-12deg) brightness(1.18)}}
-  body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:9998;
-    background:repeating-linear-gradient(0deg,rgba(170,90,255,.045) 0px,rgba(170,90,255,.045) 1px,transparent 1px,transparent 3px);
-    animation:scan 8s linear infinite}
-  @keyframes scan{0%{background-position:0 0}100%{background-position:0 100px}}
-  .neon-frame{position:fixed;inset:0;pointer-events:none;z-index:9998}
-  .neon-frame::before{content:"";position:absolute;inset:0;padding:3px;
-    background:linear-gradient(90deg,#7a1fff,#c04cff,#4d00b3,#a64dff,#7a1fff);
-    background-size:400% 400%;
-    -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
-    -webkit-mask-composite:xor;mask-composite:exclude;
-    animation:rainbowMove 5s linear infinite}
-  @keyframes rainbowMove{0%{background-position:0% 50%}100%{background-position:400% 50%}}
-  .neon-glow{position:fixed;inset:-8px;pointer-events:none;z-index:9997;
-    background:linear-gradient(90deg,#7a1fff,#c04cff,#4d00b3,#a64dff,#7a1fff);
-    background-size:400% 400%;animation:rainbowMove 5s linear infinite;
-    filter:blur(22px);opacity:.32;
-    -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
-    -webkit-mask-composite:xor;mask-composite:exclude;padding:10px}
+  :root{
+    --bg:#050814; --panel:#0B1026; --card:#121A36;
+    --blue:#2E5BFF; --purple:#8A2BE2; --purple-neon:#B026FF;
+    --text:#E6F0FF; --muted:#6B82A6;
+    --border:3px solid #050814; --border-purple:2px solid #8A2BE2;
+    --shadow:6px 6px 0 #050814; --shadow-purple:0 0 15px rgba(138,43,226,.4);
+    --radius:12px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;font-family:'Courier New',monospace;-webkit-tap-highlight-color:transparent}
+  body{background:var(--bg);color:var(--text);min-height:100vh;padding:24px;display:flex;align-items:center;justify-content:center;background-image:radial-gradient(circle at 50% 0%, rgba(46,91,255,.15) 0%, transparent 60%)}
+  
+  .wrap{width:100%;max-width:440px}
+  
+  .header{text-align:center;margin-bottom:24px}
+  .header h1{font-size:24px;font-weight:900;text-transform:uppercase;letter-spacing:-1px;text-shadow:2px 2px 0 var(--purple)}
+  .header h1 span{color:var(--purple-neon)}
+  .header p{font-size:10px;color:var(--muted);letter-spacing:2px;margin-top:4px}
 
-  .wrap{max-width:480px;margin:0 auto;padding:36px 18px 70px;position:relative;z-index:2}
-  .brand{font-size:1.3rem;font-weight:900;letter-spacing:4px;text-align:center;
-    background:linear-gradient(90deg,#c04cff,#7a1fff,#e0a0ff,#7a1fff);
-    -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
-    filter:drop-shadow(0 0 15px rgba(160,80,255,.7));margin-bottom:4px}
-  .sub{text-align:center;font-size:.6rem;letter-spacing:4px;color:#b384ff;
-    text-transform:uppercase;margin-bottom:22px;font-weight:bold}
+  .card{background:var(--panel);border:var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;margin-bottom:16px}
+  
+  .step{display:flex;align-items:center;gap:12px;margin-bottom:16px;background:var(--card);padding:12px 16px;border-radius:10px;border:var(--border-purple);cursor:pointer;transition:.2s}
+  .step.done{border-color:#00FF88;background:rgba(0,255,136,.05)}
+  .step .ico{width:32px;height:32px;background:var(--purple);border-radius:8px;display:grid;place-items:center;font-weight:900;color:#fff;border:2px solid var(--bg)}
+  .step.done .ico{background:#00FF88;color:var(--bg)}
+  .step .text{flex:1;font-size:12px;font-weight:bold}
+  .step .status{font-size:16px;font-weight:900;color:var(--muted)}
+  .step.done .status{color:#00FF88}
 
-  .steps-bar{display:flex;justify-content:center;gap:12px;margin-bottom:18px}
-  .step-dot{width:30px;height:30px;border:2px solid rgba(150,70,255,.4);border-radius:50%;
-    display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:900;
-    color:#6a4aa8;transition:all .3s}
-  .step-dot.active{border-color:#c04cff;color:#e0a0ff;background:rgba(150,70,255,.18);
-    box-shadow:0 0 14px #c04cff,inset 0 0 10px rgba(150,70,255,.2);text-shadow:0 0 8px #c04cff}
-  .step-dot.done{border-color:#a64dff;color:#e0a0ff;background:rgba(160,80,255,.2);
-    box-shadow:0 0 14px #a64dff}
+  .quiz-box{background:var(--card);padding:16px;border-radius:10px;border:2px dashed var(--purple);margin-bottom:16px}
+  .quiz-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+  .quiz-row:last-child{margin-bottom:0}
+  .quiz-q{font-size:14px;font-weight:900}
+  .quiz-input{width:60px;background:var(--bg);border:2px solid var(--purple);border-radius:6px;color:#fff;padding:6px;text-align:center;font-family:inherit;font-weight:bold;font-size:14px;outline:none}
+  .quiz-input:focus{border-color:var(--purple-neon)}
 
-  .card{background:linear-gradient(145deg,rgba(20,5,40,.96),rgba(8,2,20,.96));
-    border:1.5px solid rgba(150,70,255,.45);border-radius:12px;padding:20px 18px;
-    margin-bottom:14px;box-shadow:0 0 22px rgba(120,40,230,.35),inset 0 0 22px rgba(120,40,230,.06);
-    position:relative;overflow:hidden;backdrop-filter:blur(6px);animation:fadeIn .4s ease}
-  @keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
-  .card::before{content:"";position:absolute;top:0;left:0;right:0;height:1px;
-    background:linear-gradient(90deg,transparent,#c04cff,transparent);opacity:.85;box-shadow:0 0 10px #a64dff}
-  .card-title{font-size:.72rem;font-weight:900;letter-spacing:2.5px;color:#c08cff;
-    text-shadow:0 0 10px #7a1fff;text-transform:uppercase;margin-bottom:14px;
-    padding-bottom:8px;border-bottom:1px dashed rgba(150,70,255,.35);text-align:center}
-  .card-title::before{content:"▸ ";color:#e0a0ff}
-  .card-desc{text-align:center;font-size:.7rem;color:#a789e0;line-height:1.7;margin-bottom:18px;letter-spacing:.4px}
+  .btn{width:100%;padding:14px;font-weight:900;font-size:14px;letter-spacing:2px;text-transform:uppercase;cursor:pointer;border:var(--border);border-radius:10px;box-shadow:3px 3px 0 var(--bg);transition:.1s;font-family:inherit}
+  .btn:active{transform:translate(3px,3px);box-shadow:none}
+  .btn.primary{background:var(--blue);color:#fff}
+  .btn.purple{background:var(--purple);color:#fff}
+  .btn:disabled{background:#1A2035;color:#4A5A75;cursor:not-allowed;box-shadow:none;transform:none;border-color:#1A2035}
 
-  .btn{width:100%;padding:14px;border-radius:8px;color:#fff;font-family:inherit;font-weight:900;
-    font-size:.78rem;letter-spacing:2px;text-transform:uppercase;cursor:pointer;transition:all .2s;
-    display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;margin-bottom:10px}
-  .btn-primary{background:linear-gradient(135deg,#7a1fff,#4d00b3);border:1.5px solid #c04cff;
-    box-shadow:0 0 18px rgba(160,80,255,.55),inset 0 0 14px rgba(180,100,255,.12)}
-  .btn-primary:hover:not(:disabled){background:linear-gradient(135deg,#9b3fff,#6a10d9);
-    box-shadow:0 0 28px rgba(200,120,255,.9);transform:translateY(-1px)}
-  .btn-primary:disabled{opacity:.4;cursor:not-allowed}
-  .btn:active{transform:scale(.98)}
-  .btn-ghost{background:rgba(20,5,40,.7);border:1.5px solid rgba(150,70,255,.55);
-    box-shadow:0 0 12px rgba(120,40,230,.35)}
-  .btn-ghost:hover{border-color:#c04cff;box-shadow:0 0 22px rgba(160,80,255,.7)}
+  .key-result{background:var(--bg);border:2px solid #00FF88;border-radius:10px;padding:16px;text-align:center;display:none;margin-top:16px;position:relative}
+  .key-result.show{display:block}
+  .key-text{font-size:20px;font-weight:900;color:#00FF88;letter-spacing:2px;margin-bottom:8px}
+  .key-timer{font-size:10px;color:var(--muted);margin-bottom:12px}
+  .btn-copy{background:#00FF88;color:var(--bg);padding:8px;font-size:12px;border-radius:6px;border:none;font-weight:bold;cursor:pointer;width:100%}
 
-  .robot-box{display:flex;align-items:center;gap:14px;background:rgba(0,0,0,.5);
-    border:1.5px solid rgba(150,70,255,.45);border-radius:8px;padding:16px;cursor:pointer;
-    transition:all .2s;margin-bottom:14px;user-select:none}
-  .robot-box:hover{border-color:#c04cff;box-shadow:0 0 15px rgba(160,80,255,.5)}
-  .robot-box.checked{border-color:#a64dff;box-shadow:0 0 20px rgba(200,120,255,.6)}
-  .robot-check{width:26px;height:26px;border:2.5px solid #c04cff;border-radius:4px;
-    display:flex;align-items:center;justify-content:center;font-size:1rem;font-weight:900;
-    color:transparent;transition:all .2s;flex-shrink:0}
-  .robot-box.checked .robot-check{background:#c04cff;border-color:#c04cff;color:#07020f;
-    box-shadow:0 0 15px #c04cff}
-  .robot-text{font-size:.85rem;font-weight:900;letter-spacing:1px;color:#fff}
-  .robot-sub{font-size:.62rem;color:#a789e0;letter-spacing:1px;margin-top:2px}
+  #toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(120%);background:var(--purple);color:#fff;padding:10px 20px;border-radius:8px;font-weight:bold;font-size:12px;transition:.3s;z-index:99}
+  #toast.show{transform:translateX(-50%) translateY(0)}
 
-  .key-out{display:none;margin-top:16px;background:rgba(0,0,0,.6);
-    border:1.5px solid #c04cff;border-radius:8px;padding:16px;text-align:center;
-    box-shadow:0 0 22px rgba(160,80,255,.5)}
-  .key-out.show{display:block;animation:fadeIn .4s ease}
-  .key-label{font-size:.6rem;color:#8d6bd0;letter-spacing:2px;text-transform:uppercase;margin-bottom:8px}
-  .key-value{font-size:1.1rem;font-weight:900;color:#e0a0ff;letter-spacing:3px;
-    text-shadow:0 0 12px #c04cff;word-break:break-all;margin-bottom:12px}
-  .key-note{font-size:.6rem;color:#7c5fc0;letter-spacing:1px;margin-top:8px}
-  .copy-ok{color:#e0a0ff;font-size:.65rem;letter-spacing:1.5px;margin-top:6px;min-height:14px}
-
-  .hidden{display:none!important}
-  .footer{text-align:center;font-size:.58rem;color:#5c3f8a;letter-spacing:2.5px;margin-top:24px;text-transform:uppercase}
-  .back{display:block;text-align:center;font-size:.65rem;color:#a789e0;letter-spacing:2px;
-    margin-top:18px;text-decoration:none}
-  .back:hover{color:#e0a0ff}
+  .cooldown-text{text-align:center;font-size:12px;color:#FF3355;font-weight:bold;display:none;margin-top:12px}
 </style>
 </head>
 <body>
-<div class="neon-glow"></div>
-<div class="neon-frame"></div>
 
 <div class="wrap">
-  <div class="brand">FAHRI AJA CUY</div>
-  <div class="sub">License Key Generator</div>
-
-  <div class="steps-bar" id="stepsBar">
-    <div class="step-dot" id="dot1">1</div>
-    <div class="step-dot" id="dot2">2</div>
-    <div class="step-dot" id="dot3">3</div>
+  <div class="header">
+    <h1>FahriModz <span>GetKey</span></h1>
+    <p>Complete task to generate access key</p>
   </div>
 
-  <div class="card" id="cardRobot">
-    <div class="card-title">Step 1 / 3 — Verification</div>
-    <div class="card-desc">
-      Verifikasi bahwa kamu bukan robot<br>sebelum generate key
+  <div class="card">
+    <div class="step" id="step-wa" onclick="doTask('wa')">
+      <div class="ico">1</div>
+      <div class="text">Join Saluran WhatsApp</div>
+      <div class="status" id="stat-wa">○</div>
     </div>
-    <div class="robot-box" id="robotBox" onclick="toggleRobot()">
-      <div class="robot-check" id="robotCheck">✓</div>
-      <div>
-        <div class="robot-text">I'm not a robot</div>
-        <div class="robot-sub">Verification required</div>
+
+    <div class="step" id="step-tt" onclick="doTask('tt')">
+      <div class="ico">2</div>
+      <div class="text">Follow TikTok Developer</div>
+      <div class="status" id="stat-tt">○</div>
+    </div>
+
+    <div class="quiz-box">
+      <div style="font-size:10px;color:var(--purple-neon);font-weight:bold;margin-bottom:8px;letter-spacing:1px;">PERTANYAAN MATEMATIKA</div>
+      <div class="quiz-row">
+        <div class="quiz-q" id="q1">5 + 3 =</div>
+        <input type="number" class="quiz-input" id="ans1" oninput="checkQuiz()">
+      </div>
+      <div class="quiz-row">
+        <div class="quiz-q" id="q2">10 + 2 =</div>
+        <input type="number" class="quiz-input" id="ans2" oninput="checkQuiz()">
       </div>
     </div>
-    <button class="btn btn-primary" id="btnNext1" onclick="goStep(2)" disabled>NEXT ➔</button>
-  </div>
 
-  <div class="card hidden" id="cardChannel">
-    <div class="card-title">Step 2 / 3 — Join Channel</div>
-    <div class="card-desc">
-      Join channel WhatsApp kami untuk update terbaru
-    </div>
-    <button class="btn btn-primary" onclick="openChannel()">📢 JOIN CHANNEL</button>
-    <button class="btn btn-ghost" id="btnNext2" onclick="goStep(3)" disabled>YES, I JOINED ➔</button>
-  </div>
+    <button class="btn primary" id="btnGen" onclick="generateKey()" disabled>Generate Key</button>
+    <div class="cooldown-text" id="cooldownText">Cooldown: 40:00</div>
 
-  <div class="card hidden" id="cardKey">
-    <div class="card-title">Step 3 / 3 — Generate Key</div>
-    <div class="card-desc">
-      Key akan ditandatangani HMAC di browser.<br>
-      Key palsu akan ditolak di halaman verifikasi.
-    </div>
-    <button class="btn btn-primary" id="btnGen" onclick="generateKey()">🔑 GENERATE KEY</button>
-
-    <div class="key-out" id="keyOut">
-      <div class="key-label">Your License Key</div>
-      <div class="key-value" id="keyValue">Fhry-XXX-XXX</div>
-      <button class="btn btn-ghost" onclick="copyKey()">📋 COPY KEY</button>
-      <div class="copy-ok" id="copyOk"></div>
-      <div class="key-note">
-        Key ini hanya valid di halaman login.html. Format: Fhry-XXX-XXX
-      </div>
-      <a class="btn btn-primary" href="login.html" style="margin-top:14px;">➔ LANJUT KE LOGIN</a>
+    <div class="key-result" id="keyResult">
+      <div class="key-text" id="keyText">-</div>
+      <div class="key-timer" id="keyTimer">Berlaku 1 Jam</div>
+      <button class="btn-copy" onclick="copyKey()">COPY KEY</button>
     </div>
   </div>
-
-  <a class="back" href="index.html">← BACK TO DASHBOARD</a>
-  <div class="footer">© FAHRI AJA CUY 2025 — Fahri Noviansyah Dev</div>
 </div>
 
+<div id="toast"></div>
+
 <script>
-var SECRET='fahri-aja-cuy-signing-secret-2025-v1';
-var ALPHABET='ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
-var LEDGER_KEY='fahri_key_ledger';
+const BASE = "https://rielverse-client-default-rtdb.asia-southeast1.firebasedatabase.app";
 
-function _sha256(msg){
-  function rrot(n,x){return (x>>>n)|(x<<(32-n));}
-  var K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
-    0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
-    0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
-    0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
-    0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
-    0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
-    0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
-    0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
-  var H=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
-  var bytes=[];
-  for(var i=0;i<msg.length;i++){
-    var c=msg.charCodeAt(i);
-    if(c<128)bytes.push(c);
-    else if(c<2048){bytes.push(192|(c>>6),128|(c&63));}
-    else{bytes.push(224|(c>>12),128|((c>>6)&63),128|(c&63));}
+let state = { wa: false, tt: false, quiz: false };
+let q1Correct, q2Correct;
+let cooldownInterval;
+
+function generateMath() {
+  const a1 = Math.floor(Math.random() * 10) + 1;
+  const b1 = Math.floor(Math.random() * 10) + 1;
+  q1Correct = a1 + b1;
+  document.getElementById('q1').innerText = `${a1} + ${b1} =`;
+
+  const a2 = Math.floor(Math.random() * 10) + 1;
+  const b2 = Math.floor(Math.random() * 10) + 1;
+  q2Correct = a2 + b2;
+  document.getElementById('q2').innerText = `${a2} + ${b2} =`;
+}
+
+function doTask(type) {
+  if (type === 'wa') {
+    state.wa = true;
+    document.getElementById('step-wa').classList.add('done');
+    document.getElementById('stat-wa').innerText = '✓';
+    window.open('https://whatsapp.com/channel/0029Vb8Gn6k6BIEdipNirk0g', '_blank');
+  } else if (type === 'tt') {
+    state.tt = true;
+    document.getElementById('step-tt').classList.add('done');
+    document.getElementById('stat-tt').innerText = '✓';
+    window.open('https://tiktok.com/@fahrinovianzz_', '_blank');
   }
-  var bitLen=bytes.length*8;
-  bytes.push(0x80);
-  while(bytes.length%64!==56)bytes.push(0);
-  for(var i=7;i>=0;i--)bytes.push((bitLen/Math.pow(2,i*8))&0xff);
-  for(var chunk=0;chunk<bytes.length;chunk+=64){
-    var w=new Array(64);
-    for(var i=0;i<16;i++)w[i]=(bytes[chunk+i*4]<<24)|(bytes[chunk+i*4+1]<<16)|(bytes[chunk+i*4+2]<<8)|bytes[chunk+i*4+3];
-    for(var i=16;i<64;i++){
-      var s0=rrot(7,w[i-15])^rrot(18,w[i-15])^(w[i-15]>>>3);
-      var s1=rrot(17,w[i-2])^rrot(19,w[i-2])^(w[i-2]>>>10);
-      w[i]=(w[i-16]+s0+w[i-7]+s1)>>>0;
+  checkReady();
+}
+
+function checkQuiz() {
+  const a1 = parseInt(document.getElementById('ans1').value);
+  const a2 = parseInt(document.getElementById('ans2').value);
+  state.quiz = (a1 === q1Correct) && (a2 === q2Correct);
+  checkReady();
+}
+
+function checkReady() {
+  const btn = document.getElementById('btnGen');
+  if (state.wa && state.tt && state.quiz) {
+    btn.disabled = false;
+  } else {
+    btn.disabled = true;
+  }
+}
+
+async function generateKey() {
+  const btn = document.getElementById('btnGen');
+  btn.innerText = "Membuat Key...";
+  btn.disabled = true;
+
+  const block1 = Math.random().toString(36).substring(2, 5).toUpperCase();
+  const block2 = Math.random().toString(36).substring(2, 5).toUpperCase();
+  const newKey = `RiiX-${block1}-${block2}`;
+  
+  const now = Date.now();
+  const expiredAt = now + (60 * 60 * 1000);
+
+  const keyData = {
+    key: newKey,
+    created_at: now,
+    expired_at: expiredAt
+  };
+
+  try {
+    const res = await fetch(BASE + "/keys/" + newKey + ".json", {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(keyData)
+    });
+
+    if (!res.ok) throw new Error("Gagal konek database");
+
+    document.getElementById('keyResult').classList.add('show');
+    document.getElementById('keyText').innerText = newKey;
+    document.getElementById('keyTimer').innerText = "Berlaku hingga 1 Jam dari sekarang";
+    
+    btn.innerText = "Key Berhasil Dibuat!";
+    btn.classList.remove('primary');
+    btn.classList.add('purple');
+
+    const cooldownMs = 40 * 60 * 1000;
+    localStorage.setItem('xrat_cooldown', now + cooldownMs);
+    startCooldown();
+
+  } catch(e) {
+    toast('Error: ' + e.message);
+    btn.innerText = "Generate Key";
+    btn.disabled = false;
+  }
+}
+
+function startCooldown() {
+  const cdEnd = parseInt(localStorage.getItem('xrat_cooldown'));
+  if (!cdEnd) return;
+
+  const btn = document.getElementById('btnGen');
+  const cdText = document.getElementById('cooldownText');
+  cdText.style.display = 'block';
+
+  clearInterval(cooldownInterval);
+  cooldownInterval = setInterval(() => {
+    const now = Date.now();
+    const diff = cdEnd - now;
+
+    if (diff <= 0) {
+      clearInterval(cooldownInterval);
+      localStorage.removeItem('xrat_cooldown');
+      cdText.style.display = 'none';
+      btn.disabled = false;
+      btn.innerText = "Generate Key";
+      btn.classList.remove('purple');
+      btn.classList.add('primary');
+      toast("Cooldown selesai, kamu bisa generate lagi.");
+    } else {
+      const m = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+      const s = Math.floor((diff % (1000 * 60)) / 1000);
+      cdText.innerText = `Cooldown: ${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`;
+      btn.disabled = true;
+      btn.innerText = "Tunggu Cooldown";
     }
-    var a=H[0],b=H[1],c=H[2],d=H[3],e=H[4],f=H[5],g=H[6],h=H[7];
-    for(var i=0;i<64;i++){
-      var S1=rrot(6,e)^rrot(11,e)^rrot(25,e);
-      var ch=(e&f)^((~e)&g);
-      var t1=(h+S1+ch+K[i]+w[i])>>>0;
-      var S0=rrot(2,a)^rrot(13,a)^rrot(22,a);
-      var maj=(a&b)^(a&c)^(b&c);
-      var t2=(S0+maj)>>>0;
-      h=g;g=f;f=e;e=(d+t1)>>>0;
-      d=c;c=b;b=a;a=(t1+t2)>>>0;
-    }
-    H[0]=(H[0]+a)>>>0;H[1]=(H[1]+b)>>>0;H[2]=(H[2]+c)>>>0;H[3]=(H[3]+d)>>>0;
-    H[4]=(H[4]+e)>>>0;H[5]=(H[5]+f)>>>0;H[6]=(H[6]+g)>>>0;H[7]=(H[7]+h)>>>0;
-  }
-  return H;
-}
-function _hmacSha256(key,msg){
-  var blockSize=64,k=[];
-  for(var i=0;i<key.length;i++)k.push(key.charCodeAt(i));
-  var oKeyPad=[],iKeyPad=[];
-  for(var i=0;i<blockSize;i++){
-    var kb=k[i]||0;
-    oKeyPad.push(kb^0x5c);
-    iKeyPad.push(kb^0x36);
-  }
-  function b2s(arr){return arr.map(function(b){return String.fromCharCode(b);}).join('');}
-  var inner=_sha256(b2s(iKeyPad)+msg);
-  var innerHex=inner.map(function(n){return ('00000000'+n.toString(16)).slice(-8);}).join('');
-  var outer=_sha256(b2s(oKeyPad)+innerHex);
-  return outer.map(function(n){return ('00000000'+n.toString(16)).slice(-8);}).join('');
-}
-function toBase32(hexStr,len){
-  var out='';
-  for(var i=0;i<len;i++){
-    var byte=parseInt(hexStr.substr(i*2,2),16);
-    out+=ALPHABET[byte%32];
-  }
-  return out;
+  }, 1000);
 }
 
-function makeKey(){
-  var ts=Date.now().toString();
-  var rand=Math.floor(Math.random()*0xFFFFFFFF).toString(16);
-  var payload=ts+':'+rand;
-  var sig=_hmacSha256(SECRET,payload);
-  var tag=toBase32(sig,6);
-  var key='Fhry-'+tag.slice(0,3)+'-'+tag.slice(3,6);
-  return {key:key,payload:payload};
+function copyKey() {
+  const key = document.getElementById('keyText').innerText;
+  if (!key || key === '-') return;
+
+  navigator.clipboard.writeText(key).then(() => {
+    toast('Key tersalin ke clipboard!');
+  }).catch(() => {
+    const ta = document.createElement("textarea");
+    ta.value = key;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand("copy");
+    document.body.removeChild(ta);
+    toast('Key tersalin!');
+  });
 }
 
-function saveLedger(key,payload){
-  try{
-    var l=JSON.parse(localStorage.getItem(LEDGER_KEY)||'[]');
-    l.push({key:key,payload:payload,mintedAt:Date.now()});
-    localStorage.setItem(LEDGER_KEY,JSON.stringify(l));
-  }catch(e){}
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
 }
 
-var robotChecked=false;
-function toggleRobot(){
-  robotChecked=!robotChecked;
-  document.getElementById('robotBox').classList.toggle('checked',robotChecked);
-  document.getElementById('btnNext1').disabled=!robotChecked;
-}
-function goStep(n){
-  document.getElementById('cardRobot').classList.toggle('hidden',n!==1);
-  document.getElementById('cardChannel').classList.toggle('hidden',n!==2);
-  document.getElementById('cardKey').classList.toggle('hidden',n!==3);
-  for(var i=1;i<=3;i++){
-    var d=document.getElementById('dot'+i);
-    d.classList.remove('active','done');
-    if(i<n)d.classList.add('done');
-    else if(i===n)d.classList.add('active');
+window.addEventListener('load', () => {
+  generateMath();
+  const cdEnd = parseInt(localStorage.getItem('xrat_cooldown'));
+  if (cdEnd && Date.now() < cdEnd) {
+    startCooldown();
   }
-}
-function openChannel(){
-  window.open('https://whatsapp.com/channel/0029Vb8Gn6k6BIEdipNirk0g','_blank');
-  setTimeout(function(){document.getElementById('btnNext2').disabled=false;},1200);
-}
-function generateKey(){
-  var r=makeKey();
-  saveLedger(r.key,r.payload);
-  document.getElementById('keyValue').textContent=r.key;
-  document.getElementById('keyOut').classList.add('show');
-  document.getElementById('copyOk').textContent='';
-  document.getElementById('btnGen').textContent='🔁 REGENERATE KEY';
-  window.__lastKey=r.key;
-}
-function copyKey(){
-  var key=document.getElementById('keyValue').textContent;
-  if(navigator.clipboard&&navigator.clipboard.writeText){
-    navigator.clipboard.writeText(key).then(function(){
-      document.getElementById('copyOk').textContent='✓ KEY COPIED';
-    }).catch(function(){fallbackCopy(key);});
-  }else{fallbackCopy(key);}
-}
-function fallbackCopy(text){
-  var ta=document.createElement('textarea');
-  ta.value=text;ta.style.position='fixed';ta.style.opacity='0';
-  document.body.appendChild(ta);ta.select();
-  try{document.execCommand('copy');document.getElementById('copyOk').textContent='✓ KEY COPIED';}
-  catch(e){document.getElementById('copyOk').textContent='COPY FAILED — COPY MANUALLY';}
-  document.body.removeChild(ta);
-}
-goStep(1);
+});
 </script>
 </body>
 </html>
